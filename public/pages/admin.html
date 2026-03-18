@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UnionBank — BancSys Dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --ubp-red:#E8192C;--ubp-dark:#1A0A0D;--ubp-mid:#2D1219;
+  --ubp-light:#FDE8EA;--white:#FFFFFF;--off:#F7F8FA;
+  --border:#ECEEF2;--text:#1A1A2E;--muted:#8B90A0;
+  --green:#1A7F5A;--green-bg:#EAF5F1;
+  --navy:#0B1F3A;--gold:#C9963A;
+  --shadow:0 2px 8px rgba(0,0,0,.08);
+  --radius:12px;
+}
+body{background:var(--off);font-family:'DM Sans',sans-serif;color:var(--text);min-height:100vh;}
+
+/* Shell */
+.shell{display:grid;grid-template-columns:240px 1fr;grid-template-rows:60px 1fr;min-height:100vh;}
+
+/* Topbar */
+.topbar{
+  grid-column:1/-1;
+  background:var(--ubp-dark);
+  display:flex;align-items:center;padding:0 24px;gap:14px;
+  border-bottom:2px solid var(--ubp-red);
+}
+.topbar-logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.logo-ring{width:34px;height:34px;border-radius:50%;background:var(--ubp-red);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;font-family:'DM Mono',monospace;flex-shrink:0;}
+.logo-name{font-size:15px;font-weight:600;color:#fff;}
+.logo-sub{font-size:9px;color:rgba(255,255,255,.35);letter-spacing:.07em;text-transform:uppercase;display:block;}
+.topbar-divider{width:1px;height:24px;background:rgba(255,255,255,.1);}
+.topbar-system{font-size:11px;color:rgba(255,255,255,.4);font-family:'DM Mono',monospace;}
+.topbar-system span{color:var(--ubp-red);}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#22C55E;animation:pulse 2s ease infinite;display:inline-block;margin-right:5px;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.topbar-spacer{flex:1;}
+.topbar-user{display:flex;align-items:center;gap:10px;font-size:13px;color:rgba(255,255,255,.6);}
+.user-av{width:30px;height:30px;border-radius:50%;background:var(--ubp-mid);border:2px solid var(--ubp-red);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--ubp-red);}
+.btn-out{background:none;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.45);border-radius:6px;padding:4px 12px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;}
+.btn-out:hover{border-color:rgba(255,255,255,.4);color:#fff;}
+
+/* Sidebar */
+.sidebar{background:var(--white);border-right:1px solid var(--border);padding:20px 0;display:flex;flex-direction:column;}
+.nav-section{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:0 18px;margin:14px 0 6px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;color:var(--muted);font-size:13px;cursor:pointer;border-left:3px solid transparent;transition:all .15s;background:none;border-top:none;border-right:none;border-bottom:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif;text-decoration:none;}
+.nav-item:hover{background:var(--off);color:var(--text);}
+.nav-item.active{background:#FDE8EA;color:var(--ubp-red);border-left-color:var(--ubp-red);font-weight:500;}
+.nav-icon{width:16px;height:16px;flex-shrink:0;opacity:.6;}
+.nav-item.active .nav-icon,.nav-item:hover .nav-icon{opacity:1;}
+
+/* Main */
+.main{padding:28px 32px;overflow-y:auto;animation:fadeIn .2s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.admin-page{display:none;}
+.admin-page.active{display:block;}
+
+/* Page header */
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;}
+.page-title{font-size:1.5rem;font-weight:600;color:var(--text);margin-bottom:3px;}
+.page-sub{font-size:13px;color:var(--muted);}
+
+/* Stat cards */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:24px;}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--ubp-red);border-radius:var(--radius) var(--radius) 0 0;}
+.stat-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.stat-value{font-size:1.6rem;font-weight:600;color:var(--text);font-family:'DM Mono',monospace;line-height:1.2;}
+.stat-value.currency{font-size:1.2rem;}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:4px;}
+.stat-delta{font-size:11px;font-weight:600;margin-top:4px;}
+.stat-delta.up{color:var(--green);}
+
+/* Cards */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);}
+.card-header{padding:16px 20px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:14px;font-weight:600;color:var(--text);}
+.card-body{padding:18px 20px;}
+
+/* Table */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{text-align:left;padding:9px 14px;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap;}
+tbody tr{border-bottom:1px solid var(--border);transition:background .12s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:var(--off);}
+tbody td{padding:11px 14px;color:var(--text);}
+
+/* Status pills */
+.pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;}
+.pill-active{background:var(--green-bg);color:var(--green);}
+.pill-inactive{background:var(--ubp-light);color:var(--ubp-red);}
+.pill-deposit{background:#EAF5F1;color:var(--green);}
+.pill-withdrawal{background:var(--ubp-light);color:var(--ubp-red);}
+.pill-transfer{background:#EEF3FA;color:#1E5FA5;}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all .15s;}
+.btn-red{background:var(--ubp-red);color:#fff;}
+.btn-red:hover{opacity:.9;}
+.btn-outline{background:none;border:1px solid var(--border);color:var(--muted);}
+.btn-outline:hover{border-color:var(--text);color:var(--text);}
+.btn-green{background:var(--green);color:#fff;}
+.btn:disabled{opacity:.5;cursor:default;}
+
+/* Simulate panel */
+.sim-panel{background:var(--ubp-dark);border-radius:var(--radius);padding:22px 24px;margin-bottom:20px;border:1px solid rgba(232,25,44,.3);}
+.sim-title{font-size:13px;font-weight:600;color:#fff;margin-bottom:4px;}
+.sim-sub{font-size:12px;color:rgba(255,255,255,.4);margin-bottom:16px;}
+.sim-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.sim-select{padding:8px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:#fff;font-family:'DM Mono',monospace;font-size:12px;outline:none;cursor:pointer;}
+.sim-select option{background:#1A0A0D;color:#fff;}
+.sim-amount{width:120px;padding:8px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:#fff;font-family:'DM Mono',monospace;font-size:12px;outline:none;}
+.sim-result{margin-top:12px;padding:10px 14px;border-radius:8px;font-size:12px;font-family:'DM Mono',monospace;display:none;}
+.sim-result.ok{background:rgba(26,127,90,.2);color:#6ee7b7;border:1px solid rgba(26,127,90,.3);}
+.sim-result.err{background:rgba(232,25,44,.15);color:#fca5a5;border:1px solid rgba(232,25,44,.3);}
+
+/* Feed */
+.feed-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+.feed-item:last-child{border-bottom:none;}
+.feed-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.feed-icon.dep{background:#EAF5F1;}
+.feed-icon.wdr{background:var(--ubp-light);}
+.feed-icon.trf{background:#EEF3FA;}
+.feed-body{flex:1;}
+.feed-name{font-size:13px;font-weight:500;color:var(--text);}
+.feed-meta{font-size:11px;color:var(--muted);}
+.feed-amount{font-family:'DM Mono',monospace;font-size:13px;font-weight:600;white-space:nowrap;}
+.feed-amount.cr{color:var(--green);}
+.feed-amount.dr{color:var(--ubp-red);}
+
+/* Add customer form */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-group{margin-bottom:0;}
+.form-label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:5px;}
+.form-input{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;transition:border-color .15s;background:var(--off);}
+.form-input:focus{border-color:var(--ubp-red);background:#fff;}
+.result-box{border-radius:8px;padding:12px 16px;margin-top:14px;font-size:13px;display:none;}
+.result-box.success{background:var(--green-bg);border:1px solid #9FE1CB;color:var(--green);font-weight:500;}
+.result-box.error{background:var(--ubp-light);border:1px solid #F0997B;color:var(--ubp-red);}
+
+.loader{display:flex;align-items:center;justify-content:center;padding:32px;gap:8px;color:var(--muted);font-size:13px;}
+.spinner{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--ubp-red);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <a class="topbar-logo" href="/pages/admin.html">
+      <div class="logo-ring">UB</div>
+      <div>
+        <div class="logo-name">UnionBank</div>
+        <span class="logo-sub">BancSys Integration Portal</span>
+      </div>
+    </a>
+    <div class="topbar-divider"></div>
+    <div class="topbar-system"><span class="live-dot"></span><span>BancSys</span> Legacy Wrapper · Flat-file mode</div>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-user">
+      <div class="user-av" id="user-av">--</div>
+      <span id="admin-name"></span>
+      <button class="btn-out" id="btn-logout">Sign out</button>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <span class="nav-section">Dashboard</span>
+    <button class="nav-item active" data-page="overview">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="1.5"/></svg>
+      Overview
+    </button>
+    <button class="nav-item" data-page="simulate">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      Simulate Transaction
+    </button>
+
+    <span class="nav-section">Legacy Management</span>
+    <button class="nav-item" data-page="customers">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" stroke-width="1.5"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke-width="1.5" stroke-linecap="round"/></svg>
+      All Customers
+    </button>
+    <button class="nav-item" data-page="add-customer">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" stroke-width="1.5"/><circle cx="9" cy="7" r="4" stroke-width="1.5"/><line x1="19" y1="8" x2="19" y2="14" stroke-width="1.5" stroke-linecap="round"/><line x1="16" y1="11" x2="22" y2="11" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Add Customer
+    </button>
+    <button class="nav-item" data-page="accounts">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" stroke-width="1.5"/><path d="M2 10h20" stroke-width="1.5"/></svg>
+      All Accounts
+    </button>
+
+    <span class="nav-section">System</span>
+    <button class="nav-item" data-page="apikeys">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      API Integrations
+    </button>
+    <a class="nav-item" href="/pages/legacy-viewer.html">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" stroke-width="1.5"/><path d="M8 21h8M12 17v4" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Legacy Viewer
+    </a>
+    <a class="nav-item" href="/" style="margin-top:auto;">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Customer Portal
+    </a>
+  </nav>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Overview -->
+    <div class="admin-page active" id="page-overview">
+      <div class="page-header">
+        <div>
+          <div class="page-title">UnionBank — System Overview</div>
+          <p class="page-sub">Legacy core banking system connected via BancSys wrapper</p>
+        </div>
+        <button class="btn btn-outline" id="btn-refresh-overview" style="font-size:12px">↺ Refresh</button>
+      </div>
+
+      <div class="stat-grid" id="stat-grid">
+        <div class="stat-card"><div class="stat-label">Total customers</div><div class="stat-value" id="s-customers">—</div><div class="stat-sub">In customers.dat</div></div>
+        <div class="stat-card"><div class="stat-label">Active accounts</div><div class="stat-value" id="s-accounts">—</div><div class="stat-sub">In accounts.dat</div></div>
+        <div class="stat-card"><div class="stat-label">Total transactions</div><div class="stat-value" id="s-txns">—</div><div class="stat-sub">In transactions.dat</div></div>
+        <div class="stat-card"><div class="stat-label">Total assets under mgmt</div><div class="stat-value currency" id="s-balance">—</div><div class="stat-sub">Sum of all balances</div></div>
+        <div class="stat-card"><div class="stat-label">Active API integrations</div><div class="stat-value" id="s-keys">—</div><div class="stat-sub">Connected apps</div></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Recent transactions</span>
+            <span style="font-size:11px;color:var(--muted)" id="feed-count"></span>
+          </div>
+          <div class="card-body" id="tx-feed" style="padding:0 20px;">
+            <div class="loader"><div class="spinner"></div>Loading feed...</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Active customers</span></div>
+          <div class="card-body" id="customer-list" style="padding:0 20px;">
+            <div class="loader"><div class="spinner"></div>Loading...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Simulate Transaction -->
+    <div class="admin-page" id="page-simulate">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Simulate Transaction</div>
+          <p class="page-sub">Demonstrate the legacy-modern connection in real time</p>
+        </div>
+      </div>
+
+      <div class="sim-panel">
+        <div class="sim-title">Live transaction simulator</div>
+        <div class="sim-sub">Select a customer and transaction type — the wrapper will write to the legacy .dat files and update the dashboard instantly.</div>
+        <div class="sim-controls">
+          <select class="sim-select" id="sim-customer"></select>
+          <select class="sim-select" id="sim-type">
+            <option value="deposit">Deposit</option>
+            <option value="withdrawal">Withdrawal</option>
+          </select>
+          <input type="number" class="sim-amount" id="sim-amount" placeholder="Amount (PHP)" value="5000" min="1">
+          <button class="btn btn-red" id="btn-simulate">▶ Simulate</button>
+          <button class="btn btn-outline" id="btn-random" style="border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.5)">⚡ Random</button>
+        </div>
+        <div class="sim-result" id="sim-result"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Modern system sees</span>
+            <span style="font-size:11px;padding:2px 8px;background:#EAF5F1;color:var(--green);border-radius:4px;font-weight:600">JSON / REST</span>
+          </div>
+          <div class="card-body" id="modern-view">
+            <div style="font-size:12px;color:var(--muted);text-align:center;padding:24px">Run a simulation to see the modern API response</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Legacy file sees</span>
+            <span style="font-size:11px;padding:2px 8px;background:#FDE8EA;color:var(--ubp-red);border-radius:4px;font-weight:600">Fixed-width .DAT</span>
+          </div>
+          <div class="card-body" id="legacy-view">
+            <div style="font-size:12px;color:var(--muted);text-align:center;padding:24px">Run a simulation to see the legacy record written</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-header"><span class="card-title">Transaction history after simulation</span></div>
+        <div class="table-wrap" id="sim-history">
+          <div class="loader"><div class="spinner"></div>Loading...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- All Customers -->
+    <div class="admin-page" id="page-customers">
+      <div class="page-header">
+        <div><div class="page-title">All Customers</div><p class="page-sub">All records from customers.dat legacy file</p></div>
+        <button class="btn btn-outline" id="btn-refresh-customers" style="font-size:12px">↺ Refresh</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap" id="customers-table">
+          <div class="loader"><div class="spinner"></div>Loading customers.dat...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Customer -->
+    <div class="admin-page" id="page-add-customer">
+      <div class="page-header">
+        <div><div class="page-title">Add New Customer</div><p class="page-sub">Writes a new record to customers.dat and users.dat</p></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">New customer registration</span><span style="font-size:11px;color:var(--muted)">Appends directly to legacy flat files</span></div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">First name *</label><input type="text" class="form-input" id="f-firstname" placeholder="Juan"></div>
+            <div class="form-group"><label class="form-label">Last name *</label><input type="text" class="form-input" id="f-lastname" placeholder="Dela Cruz"></div>
+            <div class="form-group"><label class="form-label">Date of birth *</label><input type="date" class="form-input" id="f-dob"></div>
+            <div class="form-group"><label class="form-label">Gender *</label><select class="form-input" id="f-gender"><option value="male">Male</option><option value="female">Female</option></select></div>
+            <div class="form-group"><label class="form-label">Mobile number *</label><input type="text" class="form-input" id="f-phone" placeholder="09171234567"></div>
+            <div class="form-group"><label class="form-label">Email *</label><input type="email" class="form-input" id="f-email" placeholder="juan@email.com"></div>
+            <div class="form-group"><label class="form-label">Street address</label><input type="text" class="form-input" id="f-addr1" placeholder="123 Rizal Street"></div>
+            <div class="form-group"><label class="form-label">City *</label><input type="text" class="form-input" id="f-city" placeholder="Quezon City"></div>
+            <div class="form-group"><label class="form-label">Region</label><input type="text" class="form-input" id="f-region" placeholder="NCR" maxlength="5"></div>
+            <div class="form-group"><label class="form-label">ZIP code</label><input type="text" class="form-input" id="f-zip" placeholder="1100" maxlength="4"></div>
+            <div class="form-group"><label class="form-label">Login username *</label><input type="text" class="form-input" id="f-username" placeholder="juan.delacruz"></div>
+            <div class="form-group"><label class="form-label">Password *</label><input type="password" class="form-input" id="f-password" placeholder="Min 8 characters"></div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:10px;align-items:center">
+            <button class="btn btn-red" id="btn-add-customer">Add to Legacy System</button>
+            <span style="font-size:12px;color:var(--muted)">Writes to customers.dat + users.dat</span>
+          </div>
+          <div class="result-box" id="add-result"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- All Accounts -->
+    <div class="admin-page" id="page-accounts">
+      <div class="page-header">
+        <div><div class="page-title">All Accounts</div><p class="page-sub">All records from accounts.dat legacy file</p></div>
+      </div>
+      <div class="card">
+        <div class="table-wrap" id="accounts-table">
+          <div class="loader"><div class="spinner"></div>Loading accounts.dat...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- API Integrations -->
+    <div class="admin-page" id="page-apikeys">
+      <div class="page-header">
+        <div><div class="page-title">API Integrations</div><p class="page-sub">All connected apps — from apikeys.dat</p></div>
+      </div>
+      <div class="card">
+        <div class="table-wrap" id="keys-table">
+          <div class="loader"><div class="spinner"></div>Loading apikeys.dat...</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+<script src="/js/api.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

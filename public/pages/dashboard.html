@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BankCore — Dashboard</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <a class="topbar-logo" href="/pages/dashboard.html">
+      <div class="logo-mark"><span>BC</span></div>
+      <div><div class="logo-name">BankCore</div><span class="logo-sub">Legacy Wrapper</span></div>
+    </a>
+    <span class="topbar-badge">● Live</span>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-user">
+      <div class="user-avatar" id="user-initials">--</div>
+      <span id="user-name" style="color:rgba(255,255,255,0.7);font-size:13px"></span>
+      <button class="btn-logout" id="btn-logout">Sign out</button>
+    </div>
+  </header>
+
+  <nav class="sidebar"></nav>
+
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Good day, <span id="greeting-name">—</span></h1>
+        <p class="page-subtitle">Here's your account summary</p>
+      </div>
+      <span style="font-size:12px;color:var(--gray-400)" id="last-updated"></span>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-label">Total balance</div><div class="stat-value" id="stat-total">—</div><div class="stat-sub">All accounts combined</div></div>
+      <div class="stat-card"><div class="stat-label">Accounts</div><div class="stat-value" id="stat-accounts">—</div><div class="stat-sub">Active accounts</div></div>
+      <div class="stat-card"><div class="stat-label">Member since</div><div class="stat-value" id="stat-since" style="font-size:1.1rem">—</div><div class="stat-sub">Customer since</div></div>
+      <div class="stat-card"><div class="stat-label">KYC level</div><div class="stat-value" id="stat-kyc">—</div><div class="stat-sub">Verification level</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+      <div class="card">
+        <div class="card-header">
+          <h3>My accounts</h3>
+          <a href="/pages/accounts.html" class="btn btn-outline" style="font-size:12px;padding:5px 12px">View all</a>
+        </div>
+        <div class="card-body" id="dash-accounts"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>Recent transactions</h3>
+          <a href="/pages/transactions.html" class="btn btn-outline" style="font-size:12px;padding:5px 12px">View all</a>
+        </div>
+        <div id="dash-txns"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+      </div>
+    </div>
+
+    <h3 style="margin-bottom:14px">Quick actions</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
+      <a href="/pages/transfer.html" style="text-decoration:none">
+        <div class="stat-card" style="cursor:pointer" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+          <div style="font-size:22px;margin-bottom:8px">↗</div>
+          <div style="font-size:13px;font-weight:600;color:var(--navy)">Send Money</div>
+          <div style="font-size:11px;color:var(--gray-400)">Deposit · Withdraw · Transfer</div>
+        </div>
+      </a>
+      <a href="/pages/edit-profile.html" style="text-decoration:none">
+        <div class="stat-card" style="cursor:pointer" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+          <div style="font-size:22px;margin-bottom:8px">✎</div>
+          <div style="font-size:13px;font-weight:600;color:var(--navy)">Edit Profile</div>
+          <div style="font-size:11px;color:var(--gray-400)">Contact · Address · Password</div>
+        </div>
+      </a>
+      <a href="/pages/developer.html" style="text-decoration:none">
+        <div class="stat-card" style="cursor:pointer" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+          <div style="font-size:22px;margin-bottom:8px">⌨</div>
+          <div style="font-size:13px;font-weight:600;color:var(--navy)">API Portal</div>
+          <div style="font-size:11px;color:var(--gray-400)">Keys · Endpoints · Demo</div>
+        </div>
+      </a>
+      <a href="/pages/mobile-app.html" style="text-decoration:none">
+        <div class="stat-card" style="cursor:pointer" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+          <div style="font-size:22px;margin-bottom:8px">📱</div>
+          <div style="font-size:13px;font-weight:600;color:var(--navy)">Mobile App</div>
+          <div style="font-size:11px;color:var(--gray-400)">Third-party API demo</div>
+        </div>
+      </a>
+      <a href="/pages/legacy-viewer.html" style="text-decoration:none">
+        <div class="stat-card" style="cursor:pointer" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+          <div style="font-size:22px;margin-bottom:8px">🖥</div>
+          <div style="font-size:13px;font-weight:600;color:var(--navy)">Legacy Viewer</div>
+          <div style="font-size:11px;color:var(--gray-400)">Raw .dat · Terminal</div>
+        </div>
+      </a>
+      <a href="/pages/audit.html" style="text-decoration:none">
+        <div class="stat-card" style="cursor:pointer" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+          <div style="font-size:22px;margin-bottom:8px">📋</div>
+          <div style="font-size:13px;font-weight:600;color:var(--navy)">Audit Log</div>
+          <div style="font-size:11px;color:var(--gray-400)">All API requests logged</div>
+        </div>
+      </a>
+    </div>
+  </main>
+</div>
+<script src="/js/api.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/dashboard.js"></script>
+</body>
+</html>

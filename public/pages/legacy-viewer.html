@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BanCore Legacy Viewer v2.1 — MAINFRAME ACCESS TERMINAL</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+/* ═══════════════════════════════════════════════
+   Y2K / WINDOWS 2000 LEGACY BANKING SYSTEM
+   circa 2001 — BancSys Mainframe Terminal v2.1
+═══════════════════════════════════════════════ */
+:root {
+  --win-bg:       #D4D0C8;
+  --win-dark:     #808080;
+  --win-darker:   #404040;
+  --win-light:    #FFFFFF;
+  --win-blue:     #000080;
+  --win-blue-lt:  #1084D0;
+  --win-face:     #D4D0C8;
+  --win-shadow:   #808080;
+  --win-hi:       #FFFFFF;
+  --win-text:     #000000;
+  --win-sel:      #000080;
+  --win-sel-txt:  #FFFFFF;
+  --win-green:    #008000;
+  --win-red:      #800000;
+  --win-yellow:   #808000;
+  --term-bg:      #000000;
+  --term-green:   #00FF00;
+  --term-amber:   #FFB000;
+  --inset-hi:     #FFFFFF;
+  --inset-sh:     #808080;
+  --raise-hi:     #FFFFFF;
+  --raise-sh:     #404040;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--win-bg);
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-size: 13px;
+  color: var(--win-text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Win2k desktop wallpaper feel ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -1;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 1px, rgba(0,0,0,0.015) 1px, rgba(0,0,0,0.015) 2px),
+    repeating-linear-gradient(90deg, transparent, transparent 1px, rgba(0,0,0,0.015) 1px, rgba(0,0,0,0.015) 2px);
+}
+
+/* ── Win2k raised/inset borders ── */
+.raised {
+  border-top:    2px solid var(--raise-hi);
+  border-left:   2px solid var(--raise-hi);
+  border-right:  2px solid var(--raise-sh);
+  border-bottom: 2px solid var(--raise-sh);
+}
+.inset {
+  border-top:    2px solid var(--inset-sh);
+  border-left:   2px solid var(--inset-sh);
+  border-right:  2px solid var(--inset-hi);
+  border-bottom: 2px solid var(--inset-hi);
+}
+.sunken {
+  border-top:    1px solid #808080;
+  border-left:   1px solid #808080;
+  border-right:  1px solid #fff;
+  border-bottom: 1px solid #fff;
+  background: #fff;
+}
+
+/* ── Taskbar ── */
+.taskbar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: 30px;
+  background: var(--win-bg);
+  border-top: 2px solid var(--win-hi);
+  display: flex; align-items: center; gap: 2px;
+  padding: 2px 4px; z-index: 1000;
+}
+.start-btn {
+  display: flex; align-items: center; gap: 4px;
+  padding: 2px 8px; height: 22px; cursor: pointer;
+  font-family: 'VT323', monospace; font-size: 16px;
+  font-weight: bold; color: var(--win-text);
+  background: var(--win-bg);
+  border-top:    2px solid var(--raise-hi);
+  border-left:   2px solid var(--raise-hi);
+  border-right:  2px solid var(--raise-sh);
+  border-bottom: 2px solid var(--raise-sh);
+}
+.start-btn:active { border-top: 2px solid var(--raise-sh); border-left: 2px solid var(--raise-sh); border-right: 2px solid var(--raise-hi); border-bottom: 2px solid var(--raise-hi); }
+.start-logo { width:16px; height:16px; display:grid; grid-template-columns:1fr 1fr; gap:1px; }
+.start-logo span { display:block; }
+.taskbar-divider { width:1px; height:20px; background:var(--win-shadow); margin:0 4px; }
+.taskbar-btn {
+  display: flex; align-items: center; gap:4px;
+  padding: 2px 8px; height: 22px; cursor: pointer;
+  font-family: 'VT323', monospace; font-size: 15px;
+  background: var(--win-blue); color: #fff;
+  border-top:    2px solid #3a6ea5;
+  border-left:   2px solid #3a6ea5;
+  border-right:  2px solid #00007b;
+  border-bottom: 2px solid #00007b;
+  text-decoration: none;
+}
+.taskbar-clock {
+  margin-left: auto;
+  padding: 2px 8px; font-size: 12px;
+  font-family: 'Courier Prime', monospace;
+}
+.taskbar-clock { border-top:1px solid #808080; border-left:1px solid #808080; border-right:1px solid #fff; border-bottom:1px solid #fff; }
+
+/* ── Title bar ── */
+.win-titlebar {
+  background: linear-gradient(90deg, var(--win-blue) 0%, #1084D0 100%);
+  color: #fff;
+  padding: 3px 6px;
+  display: flex; align-items: center; gap: 6px;
+  font-family: 'VT323', monospace; font-size: 16px;
+  font-weight: bold; letter-spacing: 0.02em;
+  user-select: none;
+}
+.win-titlebar-icon { font-size: 14px; }
+.win-titlebar-title { flex: 1; }
+.win-btn {
+  width: 16px; height: 14px;
+  background: var(--win-bg);
+  border-top:    1px solid var(--raise-hi);
+  border-left:   1px solid var(--raise-hi);
+  border-right:  1px solid var(--raise-sh);
+  border-bottom: 1px solid var(--raise-sh);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; cursor: pointer; color: var(--win-text);
+  font-family: monospace; font-weight: bold;
+}
+.win-btn:active { border-color: var(--raise-sh) var(--raise-hi) var(--raise-hi) var(--raise-sh); }
+
+/* ── Menu bar ── */
+.menubar {
+  background: var(--win-bg);
+  padding: 2px 4px;
+  display: flex; gap: 0;
+  border-bottom: 1px solid var(--win-shadow);
+}
+.menu-item {
+  padding: 2px 8px; cursor: pointer;
+  font-family: 'Courier Prime', monospace; font-size: 12px;
+}
+.menu-item:hover { background: var(--win-sel); color: var(--win-sel-txt); }
+.menu-item span { text-decoration: underline; }
+
+/* ── Toolbar ── */
+.toolbar {
+  background: var(--win-bg);
+  padding: 4px 6px;
+  display: flex; align-items: center; gap: 4px;
+  border-bottom: 2px solid var(--win-shadow);
+}
+.tool-btn {
+  padding: 2px 10px; height: 22px; cursor: pointer;
+  font-family: 'VT323', monospace; font-size: 15px;
+  background: var(--win-bg); color: var(--win-text);
+  border-top:    2px solid var(--raise-hi);
+  border-left:   2px solid var(--raise-hi);
+  border-right:  2px solid var(--raise-sh);
+  border-bottom: 2px solid var(--raise-sh);
+  white-space: nowrap;
+}
+.tool-btn:active, .tool-btn.active {
+  border-top:    2px solid var(--raise-sh);
+  border-left:   2px solid var(--raise-sh);
+  border-right:  2px solid var(--raise-hi);
+  border-bottom: 2px solid var(--raise-hi);
+  background: #C0C0C0;
+}
+.tool-sep { width:1px; height:20px; background:var(--win-shadow); margin: 0 2px; border-right:1px solid #fff; }
+
+/* ── Main window ── */
+.win-outer {
+  margin: 8px 8px 40px;
+  background: var(--win-bg);
+  border-top:    2px solid var(--raise-hi);
+  border-left:   2px solid var(--raise-hi);
+  border-right:  2px solid var(--raise-sh);
+  border-bottom: 2px solid var(--raise-sh);
+}
+
+/* ── Tab strip ── */
+.tab-strip {
+  display: flex; gap: 0;
+  padding: 4px 6px 0;
+  background: var(--win-bg);
+}
+.win-tab {
+  padding: 3px 14px 4px;
+  font-family: 'VT323', monospace; font-size: 16px;
+  cursor: pointer; background: #B8B4AC;
+  border-top:    2px solid #fff;
+  border-left:   2px solid #fff;
+  border-right:  2px solid #808080;
+  border-bottom: none;
+  margin-right: 2px;
+  position: relative; top: 0;
+  color: #404040;
+}
+.win-tab.active {
+  background: var(--win-bg);
+  border-bottom: 2px solid var(--win-bg);
+  color: #000;
+  z-index: 1;
+  top: 1px;
+  padding-bottom: 5px;
+}
+.tab-body {
+  border-top: 2px solid #808080;
+  padding: 8px;
+  background: var(--win-bg);
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ── File list panel ── */
+.panel-row { display: flex; gap: 6px; margin-bottom: 6px; }
+.file-listbox {
+  border-top:    2px solid #808080;
+  border-left:   2px solid #808080;
+  border-right:  2px solid #fff;
+  border-bottom: 2px solid #fff;
+  background: #fff;
+  min-width: 160px;
+  padding: 2px;
+}
+.file-item {
+  padding: 2px 6px; cursor: pointer;
+  font-family: 'VT323', monospace; font-size: 16px;
+  display: flex; align-items: center; gap: 6px;
+}
+.file-item:hover { background: #000080; color: #fff; }
+.file-item.active { background: #000080; color: #fff; }
+.file-icon { font-size: 14px; }
+
+/* ── Data grid ── */
+.data-panel {
+  flex: 1;
+  border-top:    2px solid #808080;
+  border-left:   2px solid #808080;
+  border-right:  2px solid #fff;
+  border-bottom: 2px solid #fff;
+  background: #fff;
+  overflow: auto;
+  max-height: 380px;
+}
+.data-grid {
+  width: 100%; border-collapse: collapse;
+  font-family: 'Courier Prime', monospace; font-size: 11px;
+}
+.data-grid th {
+  background: var(--win-bg);
+  padding: 2px 8px; text-align: left;
+  font-family: 'VT323', monospace; font-size: 14px;
+  border-right: 1px solid #808080;
+  border-bottom: 2px solid #808080;
+  white-space: nowrap;
+  position: sticky; top: 0;
+}
+.data-grid td {
+  padding: 1px 8px;
+  border-right: 1px solid #D4D0C8;
+  border-bottom: 1px solid #D4D0C8;
+  white-space: nowrap; font-size: 11px;
+}
+.data-grid tr:nth-child(even) td { background: #F0EFEA; }
+.data-grid tr:hover td { background: #000080 !important; color: #fff; }
+.data-grid .col-id { color: #000080; font-weight: bold; }
+.raw-row td {
+  font-family: 'VT323', monospace; font-size: 13px;
+  color: #606060; background: #F8F8F0 !important;
+  border-bottom: 2px solid #D4D0C8;
+  letter-spacing: 0.02em;
+}
+.raw-row:hover td { background: #E8E8E0 !important; color: #000 !important; }
+
+/* ── Status bar ── */
+.statusbar {
+  background: var(--win-bg);
+  border-top: 2px solid #808080;
+  padding: 2px 6px;
+  display: flex; gap: 0;
+  font-family: 'Courier Prime', monospace; font-size: 11px;
+}
+.status-panel {
+  padding: 1px 8px;
+  border-top:    1px solid #808080;
+  border-left:   1px solid #808080;
+  border-right:  1px solid #fff;
+  border-bottom: 1px solid #fff;
+  margin-right: 4px;
+}
+
+/* ── Terminal tab ── */
+.term-window {
+  border-top:    2px solid #808080;
+  border-left:   2px solid #808080;
+  border-right:  2px solid #fff;
+  border-bottom: 2px solid #fff;
+  background: #000;
+  font-family: 'VT323', monospace;
+}
+.term-titlebar-inner {
+  background: #808080; color: #fff;
+  padding: 1px 6px; font-size: 13px;
+  display: flex; justify-content: space-between;
+}
+.term-body {
+  padding: 8px 10px;
+  min-height: 360px; max-height: 360px;
+  overflow-y: auto;
+  color: #00FF00; font-size: 15px; line-height: 1.5;
+}
+.term-body::-webkit-scrollbar { width: 12px; }
+.term-body::-webkit-scrollbar-track { background: #808080; }
+.term-body::-webkit-scrollbar-thumb {
+  background: var(--win-bg);
+  border-top:1px solid #fff; border-left:1px solid #fff;
+  border-right:1px solid #808080; border-bottom:1px solid #808080;
+}
+.term-input-row {
+  background: #000; border-top: 1px solid #333;
+  padding: 4px 10px; display: flex; align-items: center; gap: 6px;
+}
+.term-prompt { color: #FFB000; font-size: 15px; white-space: nowrap; }
+.term-inp {
+  flex:1; background:none; border:none; outline:none;
+  color: #00FF00; font-family: 'VT323', monospace; font-size: 15px;
+  caret-color: #00FF00;
+}
+.term-quick { display:flex; gap:4px; padding:4px 6px; background:var(--win-bg); flex-wrap:wrap; border-bottom:1px solid #808080; }
+.term-qbtn {
+  padding:1px 8px; height:20px; font-family:'VT323',monospace; font-size:14px;
+  background:var(--win-bg); cursor:pointer;
+  border-top:1px solid #fff; border-left:1px solid #fff;
+  border-right:1px solid #808080; border-bottom:1px solid #808080;
+}
+.term-qbtn:active { border-color:#808080 #fff #fff #808080; }
+
+.t-green  { color:#00FF00; }
+.t-amber  { color:#FFB000; }
+.t-white  { color:#CCCCCC; }
+.t-dim    { color:#336633; }
+.t-red    { color:#FF4444; }
+.t-blink  { animation: blink 1s step-end infinite; }
+@keyframes blink { 50%{opacity:0} }
+
+/* ── Side by side ── */
+.compare-toolbar {
+  display:flex; gap:6px; align-items:center; padding:4px 0 6px; flex-wrap:wrap;
+}
+.win-select {
+  font-family:'VT323',monospace; font-size:15px;
+  padding:1px 4px; background:#fff;
+  border-top:2px solid #808080; border-left:2px solid #808080;
+  border-right:2px solid #fff; border-bottom:2px solid #fff;
+  cursor:pointer; outline:none;
+}
+.win-label { font-family:'VT323',monospace; font-size:15px; }
+
+.compare-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.compare-panel-wrap {}
+.compare-panel-title {
+  font-family:'VT323',monospace; font-size:16px; font-weight:bold;
+  padding:2px 6px;
+  display:flex; align-items:center; gap:4px;
+}
+.compare-panel-title.raw  { background:linear-gradient(90deg,#800000,#C04040); color:#fff; }
+.compare-panel-title.json { background:linear-gradient(90deg,#000080,#1084D0); color:#fff; }
+.compare-list {
+  border-top:2px solid #808080; border-left:2px solid #808080;
+  border-right:2px solid #fff; border-bottom:2px solid #fff;
+  background:#fff; max-height:320px; overflow-y:auto;
+}
+.cmp-row {
+  display:grid; grid-template-columns:140px 1fr;
+  padding:2px 6px; border-bottom:1px solid #D4D0C8;
+  font-family:'Courier Prime',monospace; font-size:11px;
+}
+.cmp-row:hover { background:#000080; color:#fff; }
+.cmp-key-raw  { color:#800000; font-weight:bold; }
+.cmp-key-json { color:#000080; font-weight:bold; }
+.cmp-val-changed { color:#008000; font-weight:bold; }
+.cmp-row:hover .cmp-key-raw, .cmp-row:hover .cmp-key-json,
+.cmp-row:hover .cmp-val-changed { color:#fff; }
+
+/* ── Error/info box ── */
+.msgbox-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.3); z-index:900; align-items:center; justify-content:center; }
+.msgbox-overlay.show { display:flex; }
+.msgbox {
+  background:var(--win-bg); min-width:280px; max-width:400px;
+  border-top:2px solid #fff; border-left:2px solid #fff;
+  border-right:2px solid #808080; border-bottom:2px solid #808080;
+  box-shadow: 4px 4px 0 #404040;
+}
+.msgbox-title {
+  background:linear-gradient(90deg,#000080,#1084D0); color:#fff;
+  padding:3px 6px; font-family:'VT323',monospace; font-size:16px;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.msgbox-body { padding:16px; font-family:'VT323',monospace; font-size:16px; line-height:1.6; }
+.msgbox-icon { font-size:28px; float:left; margin-right:12px; }
+.msgbox-footer { padding:8px; display:flex; justify-content:center; gap:8px; }
+.msgbox-btn {
+  padding:3px 20px; font-family:'VT323',monospace; font-size:16px; cursor:pointer;
+  background:var(--win-bg);
+  border-top:2px solid #fff; border-left:2px solid #fff;
+  border-right:2px solid #808080; border-bottom:2px solid #808080;
+  min-width:70px;
+}
+.msgbox-btn:active { border-color:#808080 #fff #fff #808080; }
+</style>
+</head>
+<body>
+
+<!-- Fake desktop icons behind -->
+<div style="position:fixed;top:8px;left:8px;z-index:0;opacity:0.35">
+  <div style="text-align:center;width:64px;margin-bottom:16px">
+    <div style="font-size:28px">🖥️</div>
+    <div style="font-size:10px;font-family:'VT323',monospace;color:#000">My Computer</div>
+  </div>
+  <div style="text-align:center;width:64px;margin-bottom:16px">
+    <div style="font-size:28px">🗑️</div>
+    <div style="font-size:10px;font-family:'VT323',monospace;color:#000">Recycle Bin</div>
+  </div>
+  <div style="text-align:center;width:64px">
+    <div style="font-size:28px">📁</div>
+    <div style="font-size:10px;font-family:'VT323',monospace;color:#000">BANCORE_DATA</div>
+  </div>
+</div>
+
+<!-- Main window -->
+<div class="win-outer" style="position:relative;z-index:10">
+  <div class="win-titlebar">
+    <span class="win-titlebar-icon">🗃️</span>
+    <span class="win-titlebar-title">BanCore Mainframe Data Viewer v2.1 — [BanCore_DATA]</span>
+    <div class="win-btn" title="Minimize">_</div>
+    <div class="win-btn" title="Maximize">□</div>
+    <div class="win-btn" id="btn-close" title="Close" style="font-size:11px;font-weight:bold">✕</div>
+  </div>
+
+  <div class="menubar">
+    <div class="menu-item"><span>F</span>ile</div>
+    <div class="menu-item"><span>E</span>dit</div>
+    <div class="menu-item"><span>V</span>iew</div>
+    <div class="menu-item"><span>T</span>ools</div>
+    <div class="menu-item"><span>H</span>elp</div>
+  </div>
+
+  <div class="toolbar">
+    <button class="tool-btn" id="tb-back" title="Back">◄ Back</button>
+    <button class="tool-btn" id="tb-dashboard" title="Dashboard">⌂ Home</button>
+    <div class="tool-sep"></div>
+    <button class="tool-btn" id="tb-refresh">↺ Refresh</button>
+    <div class="tool-sep"></div>
+    <span style="font-family:'VT323',monospace;font-size:14px;color:#404040">Address:</span>
+    <div class="sunken" style="padding:1px 8px;flex:1;font-family:'VT323',monospace;font-size:14px;min-width:0">
+      C:\BanCore\DATA\LEGACY_FILES\
+    </div>
+    <button class="tool-btn" style="padding:2px 12px">Go</button>
+  </div>
+
+  <div class="tab-strip">
+    <div class="win-tab active" data-tab="files">📄 Raw Data Files</div>
+    <div class="win-tab" data-tab="terminal">🖥️ Mainframe Terminal</div>
+    <div class="win-tab" data-tab="compare">🔄 Side-by-Side Compare</div>
+  </div>
+
+  <div class="tab-body">
+
+    <!-- TAB 1: Raw files -->
+    <div class="tab-content active" id="tab-files">
+      <div class="panel-row">
+        <!-- File list -->
+        <div>
+          <div style="font-family:'VT323',monospace;font-size:14px;color:#404040;margin-bottom:2px">Files in BanCore_DATA:</div>
+          <div class="file-listbox" style="width:175px">
+            <div class="file-item active" data-file="customers"><span class="file-icon">📄</span>CUST_MSTR.DAT</div>
+            <div class="file-item" data-file="accounts"><span class="file-icon">📄</span>ACCT_MSTR.DAT</div>
+            <div class="file-item" data-file="transactions"><span class="file-icon">📄</span>TXN_HIST.DAT</div>
+            <div class="file-item" data-file="users"><span class="file-icon">🔒</span>USR_AUTH.DAT</div>
+          </div>
+          <div style="margin-top:6px;border-top:1px solid #808080;border-left:1px solid #808080;border-right:1px solid #fff;border-bottom:1px solid #fff;background:#fff;padding:6px 8px;font-family:'VT323',monospace;font-size:13px;color:#404040;width:175px">
+            <div id="file-info-name" style="color:#000080;font-weight:bold">CUST_MSTR.DAT</div>
+            <div id="file-info-records">5 records</div>
+            <div style="color:#808080;margin-top:4px">Format: Fixed-width</div>
+            <div style="color:#808080">Encoding: EBCDIC</div>
+            <div style="color:#808080">System: COBOL II</div>
+          </div>
+        </div>
+
+        <!-- Data grid -->
+        <div style="flex:1;min-width:0">
+          <div style="font-family:'VT323',monospace;font-size:14px;color:#404040;margin-bottom:2px" id="grid-title">CUST_MSTR.DAT — Customer Master File</div>
+          <div class="data-panel" id="data-panel">
+            <div style="padding:20px;text-align:center;font-family:'VT323',monospace;font-size:16px;color:#808080">Loading data...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Terminal -->
+    <div class="tab-content" id="tab-terminal">
+      <div class="term-quick" id="term-quick-btns">
+        <span style="font-family:'VT323',monospace;font-size:14px;color:#404040">Quick:</span>
+        <button class="term-qbtn" data-cmd="LIST CUSTOMERS">LIST CUST</button>
+        <button class="term-qbtn" data-cmd="LIST ACCOUNTS">LIST ACCT</button>
+        <button class="term-qbtn" data-cmd="LIST TRANSACTIONS">LIST TXN</button>
+        <button class="term-qbtn" data-cmd="SHOW CUSTOMER C001">SHOW C001</button>
+        <button class="term-qbtn" data-cmd="SHOW CUSTOMER C002">SHOW C002</button>
+        <button class="term-qbtn" data-cmd="SHOW CUSTOMER C004">SHOW C004</button>
+        <button class="term-qbtn" data-cmd="HELP">HELP</button>
+        <button class="term-qbtn" data-cmd="CLEAR">CLR</button>
+      </div>
+      <div class="term-window">
+        <div class="term-titlebar-inner">
+          <span>C:\BanCore\SYSTEM32\CICS.EXE</span>
+          <span>ALT+F4 to close</span>
+        </div>
+        <div class="term-body" id="term-screen"></div>
+        <div class="term-input-row">
+          <span class="term-prompt">C:\BanCore&gt;&nbsp;</span>
+          <input type="text" class="term-inp" id="term-input" autocomplete="off" spellcheck="false">
+          <span style="color:#00FF00;font-family:'VT323',monospace;font-size:15px" class="t-blink">█</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Compare -->
+    <div class="tab-content" id="tab-compare">
+      <div class="compare-toolbar">
+        <span class="win-label">Record type:</span>
+        <select class="win-select" id="cmp-type">
+          <option value="customer">Customer</option>
+          <option value="account">Account</option>
+          <option value="transaction">Transaction</option>
+        </select>
+        <span class="win-label">Record:</span>
+        <select class="win-select" id="cmp-record"></select>
+        <button class="tool-btn" id="btn-compare">Compare ►</button>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-panel-wrap">
+          <div class="compare-panel-title raw">📄 Legacy .DAT Record (Raw)</div>
+          <div class="compare-list" id="cmp-raw">
+            <div style="padding:16px;font-family:'VT323',monospace;font-size:15px;color:#808080">Select a record above</div>
+          </div>
+        </div>
+        <div class="compare-panel-wrap">
+          <div class="compare-panel-title json">{ } Translated JSON (Wrapper Output)</div>
+          <div class="compare-list" id="cmp-json">
+            <div style="padding:16px;font-family:'VT323',monospace;font-size:15px;color:#808080">Select a record above</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:6px;padding:4px 6px;background:#FFFFE0;border:1px solid #808000;font-family:'VT323',monospace;font-size:14px">
+        💡 Green values = fields transformed by the wrapper (name casing, date format, decimal parsing, code mapping)
+      </div>
+    </div>
+
+  </div>
+
+  <div class="statusbar">
+    <div class="status-panel" id="status-records">5 object(s)</div>
+    <div class="status-panel" id="status-mode">Fixed-width DAT format</div>
+    <div class="status-panel" style="margin-left:auto" id="status-time">00:00:00</div>
+  </div>
+</div>
+
+<!-- Win2k taskbar -->
+<div class="taskbar">
+  <div class="start-btn">
+    <div class="start-logo">
+      <span style="background:#FF0000"></span>
+      <span style="background:#00FF00"></span>
+      <span style="background:#0000FF"></span>
+      <span style="background:#FFFF00"></span>
+    </div>
+    Start
+  </div>
+  <div class="taskbar-divider"></div>
+  <a class="taskbar-btn" href="/pages/dashboard.html">⌂ BankCore Dashboard</a>
+  <div class="taskbar-btn" style="background:var(--win-blue);border-color:#3a6ea5 #00007b #00007b #3a6ea5">🗃️ Legacy Viewer</div>
+  <div class="taskbar-clock" id="taskbar-clock">12:00 PM</div>
+</div>
+
+<!-- Windows-style message box -->
+<div class="msgbox-overlay" id="msgbox-overlay">
+  <div class="msgbox">
+    <div class="msgbox-title">
+      <span>⚠️ BanCore Viewer</span>
+      <div class="win-btn" style="cursor:pointer" id="msgbox-close">✕</div>
+    </div>
+    <div class="msgbox-body" id="msgbox-body">
+      <span class="msgbox-icon">⚠️</span>
+      Message here.
+    </div>
+    <div class="msgbox-footer">
+      <button class="msgbox-btn" id="msgbox-ok">OK</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/legacy-viewer.js"></script>
+<script>
+// Clock
+function updateClock() {
+  var now = new Date();
+  var h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+  var ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  var str = h + ':' + String(m).padStart(2,'0') + ' ' + ampm;
+  document.getElementById('taskbar-clock').textContent = str;
+  document.getElementById('status-time').textContent =
+    String(now.getHours()).padStart(2,'0') + ':' +
+    String(m).padStart(2,'0') + ':' +
+    String(s).padStart(2,'0');
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// Close button → go home
+document.getElementById('btn-close').addEventListener('click', function () { window.location.href = '/pages/dashboard.html'; });
+document.getElementById('tb-back').addEventListener('click',      function () { history.back(); });
+document.getElementById('tb-dashboard').addEventListener('click', function () { window.location.href = '/pages/dashboard.html'; });
+document.getElementById('tb-refresh').addEventListener('click',   function () { location.reload(); });
+
+// Msgbox helpers
+function showMsgBox(msg) {
+  document.getElementById('msgbox-body').innerHTML = '<span class="msgbox-icon">ℹ️</span>' + msg;
+  document.getElementById('msgbox-overlay').classList.add('show');
+}
+document.getElementById('msgbox-ok').addEventListener('click',    function () { document.getElementById('msgbox-overlay').classList.remove('show'); });
+document.getElementById('msgbox-close').addEventListener('click', function () { document.getElementById('msgbox-overlay').classList.remove('show'); });
+
+// Menubar fake clicks
+document.querySelectorAll('.menu-item').forEach(function (m) {
+  m.addEventListener('click', function () {
+    showMsgBox('Menu feature not available in this version.<br><br>Please contact your system administrator.');
+  });
+});
+</script>
+</body>
+</html>

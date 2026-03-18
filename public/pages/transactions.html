@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BankCore — Transactions</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <a class="topbar-logo" href="/pages/dashboard.html">
+      <div class="logo-mark"><span>BC</span></div>
+      <div><div class="logo-name">BankCore</div><span class="logo-sub">Legacy Wrapper</span></div>
+    </a>
+    <span class="topbar-badge">● Live</span>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-user">
+      <div class="user-avatar" id="user-initials">--</div>
+      <button class="btn-logout" onclick="doLogout()">Sign out</button>
+    </div>
+  </header>
+  <nav class="sidebar">
+    <span class="nav-section-label">Banking</span>
+    <a class="nav-item" href="/pages/dashboard.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="1.5"/></svg>Overview</a>
+    <a class="nav-item" href="/pages/profile.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" stroke-width="1.5"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke-width="1.5" stroke-linecap="round"/></svg>Profile</a>
+    <a class="nav-item" href="/pages/accounts.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" stroke-width="1.5"/><path d="M2 10h20" stroke-width="1.5"/></svg>Accounts</a>
+    <a class="nav-item active" href="/pages/transactions.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6" stroke-width="1.5" stroke-linecap="round"/></svg>Transactions</a>
+    <span class="nav-section-label" style="margin-top:auto">System</span>
+    <a class="nav-item" href="/api/health" target="_blank"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>API Health</a>
+  </nav>
+
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Transaction history</h1>
+        <p class="page-subtitle">All transactions read from legacy flat files</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div class="filter-bar">
+        <select class="filter-input" id="account-select" onchange="loadTransactions()" style="min-width:200px">
+          <option value="">Select account...</option>
+        </select>
+        <input type="date" class="filter-input" id="from-date" placeholder="From date" onchange="loadTransactions()">
+        <input type="date" class="filter-input" id="to-date" placeholder="To date" onchange="loadTransactions()">
+        <select class="filter-input" id="type-filter" onchange="filterTable()">
+          <option value="">All types</option>
+          <option value="deposit">Deposits</option>
+          <option value="withdrawal">Withdrawals</option>
+          <option value="transfer">Transfers</option>
+        </select>
+        <button class="btn btn-outline" onclick="clearFilters()">Clear</button>
+      </div>
+
+      <div class="table-wrap" id="tx-table-wrap">
+        <div class="empty-state"><div class="empty-icon">↑</div><p>Select an account above</p></div>
+      </div>
+
+      <div class="pagination" id="pagination" style="display:none">
+        <span style="font-size:12px;color:var(--gray-400);margin-right:auto" id="page-info"></span>
+        <button class="page-btn" id="btn-prev" onclick="changePage(-1)">‹</button>
+        <div id="page-numbers"></div>
+        <button class="page-btn" id="btn-next" onclick="changePage(1)">›</button>
+      </div>
+    </div>
+
+    <div class="card" id="raw-card" style="display:none">
+      <div class="card-header">
+        <h3>Raw legacy record</h3>
+        <span style="font-size:11px;color:var(--gray-400)">Click a transaction row to see its .dat file format</span>
+      </div>
+      <div class="card-body">
+        <pre style="font-family:'DM Mono',monospace;font-size:11px;color:var(--gray-600);line-height:2;overflow-x:auto" id="raw-tx">—</pre>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/nav.js"></script>
+<script>
+auth.requireLogin();
+const user = auth.getUser();
+
+let allTxns = [];
+let currentPage = 1;
+const pageSize = 10;
+let totalCount = 0;
+let currentAccount = null;
+
+async function init() {
+  try {
+    const [profileRes, accountsRes] = await Promise.all([
+      api.customers.get(user.customerId),
+      api.accounts.list(user.customerId),
+    ]);
+    document.getElementById('user-initials').textContent = fmt.initials(profileRes.data.fullName);
+    const accounts = accountsRes.data.accounts;
+    const sel = document.getElementById('account-select');
+    accounts.forEach(a => {
+      const opt = document.createElement('option');
+      opt.value = a.accountNumber;
+      opt.textContent = `${a.type.charAt(0).toUpperCase()+a.type.slice(1)} — ${fmt.accountNumber(a.accountNumber)}`;
+      sel.appendChild(opt);
+    });
+    if (accounts.length > 0) {
+      sel.value = accounts[0].accountNumber;
+      await loadTransactions();
+    }
+  } catch(err) {
+    document.getElementById('tx-table-wrap').innerHTML = `<div class="empty-state"><p>${err.message}</p></div>`;
+  }
+}
+
+async function loadTransactions() {
+  const accountNo = document.getElementById('account-select').value;
+  if (!accountNo) return;
+  currentAccount = accountNo;
+  currentPage = 1;
+  await fetchPage();
+}
+
+async function fetchPage() {
+  const wrap = document.getElementById('tx-table-wrap');
+  wrap.innerHTML = '<div class="loader"><div class="spinner"></div>Reading from .dat file...</div>';
+
+  const params = {
+    limit: pageSize,
+    offset: (currentPage - 1) * pageSize,
+  };
+  const fromDate = document.getElementById('from-date').value;
+  const toDate   = document.getElementById('to-date').value;
+  if (fromDate) params.fromDate = fromDate;
+  if (toDate)   params.toDate   = toDate;
+
+  try {
+    const res = await api.accounts.transactions(user.customerId, currentAccount, params);
+    allTxns = res.data.transactions;
+    totalCount = res.data.pagination.total;
+    renderTable(allTxns);
+    renderPagination();
+  } catch(err) {
+    wrap.innerHTML = `<div class="empty-state"><p>${err.message}</p></div>`;
+  }
+}
+
+function renderTable(txns) {
+  const wrap = document.getElementById('tx-table-wrap');
+  const typeFilter = document.getElementById('type-filter').value;
+  const filtered = typeFilter ? txns.filter(t => t.type === typeFilter) : txns;
+
+  if (!filtered.length) {
+    wrap.innerHTML = '<div class="empty-state"><div class="empty-icon">○</div><p>No transactions found</p></div>';
+    document.getElementById('pagination').style.display = 'none';
+    return;
+  }
+
+  wrap.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Reference</th>
+          <th>Date & time</th>
+          <th>Description</th>
+          <th>Type</th>
+          <th>Channel</th>
+          <th style="text-align:right">Amount</th>
+          <th style="text-align:right">Balance after</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${filtered.map(t => {
+          const isCredit = t.type === 'deposit' || t.type === 'credit';
+          return `<tr onclick="showRaw(${JSON.stringify(t).replace(/"/g,'&quot;')})" style="cursor:pointer">
+            <td class="mono" style="font-size:11px;color:var(--gray-400)">${t.reference}</td>
+            <td style="white-space:nowrap;font-size:12px">${fmt.datetime(t.datetime)}</td>
+            <td style="font-size:13px">${t.description || '—'}</td>
+            <td><span class="badge-type badge-${t.type === 'deposit' || t.type === 'credit' ? 'deposit' : t.type === 'withdrawal' ? 'withdrawal' : 'transfer'}">${t.type}</span></td>
+            <td style="font-size:12px;color:var(--gray-400);text-transform:capitalize">${t.channel || '—'}</td>
+            <td style="text-align:right" class="${isCredit ? 'tx-credit' : 'tx-debit'} mono">${isCredit ? '+' : '-'}${fmt.currency(t.amount)}</td>
+            <td style="text-align:right" class="mono" style="font-size:12px;color:var(--gray-600)">${fmt.currency(t.balanceAfter || 0)}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>`;
+}
+
+function filterTable() { renderTable(allTxns); }
+
+function renderPagination() {
+  const totalPages = Math.ceil(totalCount / pageSize);
+  if (totalPages <= 1) { document.getElementById('pagination').style.display = 'none'; return; }
+
+  document.getElementById('pagination').style.display = 'flex';
+  document.getElementById('page-info').textContent =
+    `Showing ${((currentPage-1)*pageSize)+1}–${Math.min(currentPage*pageSize, totalCount)} of ${totalCount}`;
+  document.getElementById('btn-prev').disabled = currentPage === 1;
+  document.getElementById('btn-next').disabled = currentPage === totalPages;
+
+  const nums = document.getElementById('page-numbers');
+  nums.innerHTML = '';
+  for (let i = 1; i <= Math.min(totalPages, 5); i++) {
+    const btn = document.createElement('button');
+    btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
+    btn.textContent = i;
+    btn.onclick = () => { currentPage = i; fetchPage(); };
+    nums.appendChild(btn);
+  }
+}
+
+function changePage(dir) {
+  const totalPages = Math.ceil(totalCount / pageSize);
+  currentPage = Math.max(1, Math.min(totalPages, currentPage + dir));
+  fetchPage();
+}
+
+function clearFilters() {
+  document.getElementById('from-date').value = '';
+  document.getElementById('to-date').value = '';
+  document.getElementById('type-filter').value = '';
+  if (currentAccount) loadTransactions();
+}
+
+function showRaw(t) {
+  document.getElementById('raw-card').style.display = 'block';
+  document.getElementById('raw-tx').textContent =
+    `TX_REF:       ${t.reference}\n` +
+    `ACCT_NO:      ${currentAccount}\n` +
+    `TX_DT:        ${(t.date||'').replace(/-/g,'')}\n` +
+    `TX_TIME:      ${t.datetime ? t.datetime.slice(11,19).replace(/:/g,'') : '——————'}\n` +
+    `TX_TYPE:      ${t.type === 'deposit' ? 'DEP' : t.type === 'withdrawal' ? 'WDR' : 'TRF'}\n` +
+    `TX_AMT:       ${String(Math.round(t.amount * 100)).padStart(12, '0')}\n` +
+    `TX_BAL_AFTER: ${String(Math.round((t.balanceAfter||0) * 100)).padStart(12, '0')}\n` +
+    `TX_DESC:      ${(t.description||'').toUpperCase().padEnd(28)}\n` +
+    `TX_CHANNEL:   ${(t.channel||'').slice(0,3).toUpperCase()}\n` +
+    `TX_STAT:      P`;
+  document.getElementById('raw-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function doLogout() { auth.clearSession(); window.location.href = '/'; }
+init();
+</script>
+</body>
+</html>

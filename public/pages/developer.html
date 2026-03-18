@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BanCore — Developer Portal</title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+.dev-hero {
+  background: var(--navy);
+  border-radius: var(--radius-lg);
+  padding: 32px 36px;
+  margin-bottom: 24px;
+  position: relative; overflow: hidden;
+}
+.dev-hero::after {
+  content: '</>';
+  position: absolute; right: 32px; top: 50%;
+  transform: translateY(-50%);
+  font-family: 'DM Mono', monospace;
+  font-size: 80px; font-weight: 700;
+  color: rgba(255,255,255,0.04);
+  pointer-events: none;
+}
+.dev-hero h2 { color: #fff; font-size: 1.4rem; margin-bottom: 6px; }
+.dev-hero p  { color: rgba(255,255,255,0.5); font-size: 13px; }
+
+.key-card {
+  background: var(--white);
+  border: 1px solid var(--gray-100);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 14px;
+}
+.key-status-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.key-status-dot.active  { background: var(--green); }
+.key-status-dot.revoked { background: var(--red); }
+.key-value {
+  font-family: 'DM Mono', monospace; font-size: 12px;
+  color: var(--navy); background: var(--off-white);
+  border: 1px solid var(--gray-200); border-radius: 4px;
+  padding: 3px 10px; flex: 1;
+}
+.btn-revoke {
+  padding: 4px 12px; font-size: 12px; font-family: 'DM Sans', sans-serif;
+  background: none; border: 1px solid var(--gray-200);
+  border-radius: var(--radius-sm); cursor: pointer; color: var(--red);
+  transition: var(--transition);
+}
+.btn-revoke:hover { background: var(--red-bg); border-color: var(--red); }
+
+.endpoint-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--gray-100);
+  font-size: 13px;
+}
+.endpoint-row:last-child { border-bottom: none; }
+.method-pill {
+  font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 600;
+  padding: 2px 7px; border-radius: 4px; min-width: 44px; text-align: center;
+}
+.pill-get  { background: #EAF3DE; color: #3B6D11; }
+.pill-post { background: #EEF3FA; color: #1E5FA5; }
+.pill-del  { background: var(--red-bg); color: var(--red); }
+.endpoint-path { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--navy); }
+.endpoint-desc { font-size: 12px; color: var(--gray-400); margin-left: auto; }
+
+.new-key-form {
+  background: var(--off-white); border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md); padding: 18px 20px; margin-bottom: 20px;
+}
+.new-key-result {
+  background: var(--green-bg); border: 1px solid #9FE1CB;
+  border-radius: var(--radius-md); padding: 14px 18px; display: none;
+}
+.new-key-value {
+  font-family: 'DM Mono', monospace; font-size: 13px;
+  background: #fff; border: 1px solid #9FE1CB;
+  border-radius: 4px; padding: 8px 12px;
+  color: var(--navy); word-break: break-all; margin-top: 8px;
+  cursor: pointer;
+}
+.copy-hint { font-size: 11px; color: var(--green); margin-top: 4px; }
+
+.rate-demo {
+  background: var(--off-white); border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md); padding: 18px 20px;
+}
+.rate-bar-wrap { background: var(--gray-200); border-radius: 4px; height: 12px; margin: 10px 0; overflow: hidden; }
+.rate-bar { height: 100%; background: var(--green); border-radius: 4px; transition: width 0.3s, background 0.3s; width: 0%; }
+.rate-bar.danger { background: var(--red); }
+.rate-counter { font-family: 'DM Mono', monospace; font-size: 22px; font-weight: 600; color: var(--navy); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <a class="topbar-logo" href="/pages/dashboard.html">
+      <div class="logo-mark"><span>BC</span></div>
+      <div><div class="logo-name">BanCore</div><span class="logo-sub">Developer Portal</span></div>
+    </a>
+    <span class="topbar-badge">● API v1.0</span>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-user">
+      <div class="user-avatar" id="user-initials">--</div>
+      <button class="btn-logout" id="btn-logout">Sign out</button>
+    </div>
+  </header>
+  <nav class="sidebar">
+    <span class="nav-section-label">Banking</span>
+    <a class="nav-item" href="/pages/dashboard.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="1.5"/></svg>Overview</a>
+    <a class="nav-item" href="/pages/accounts.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" stroke-width="1.5"/><path d="M2 10h20" stroke-width="1.5"/></svg>Accounts</a>
+    <a class="nav-item" href="/pages/transfer.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Send Money</a>
+    <span class="nav-section-label">Developer</span>
+    <a class="nav-item active" href="/pages/developer.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6" stroke-width="1.5"/><polyline points="8 6 2 12 8 18" stroke-width="1.5"/></svg>API Portal</a>
+    <a class="nav-item" href="/pages/mobile-app.html" target="_blank"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" stroke-width="1.5"/><path d="M12 18h.01" stroke-width="2" stroke-linecap="round"/></svg>Mobile App Demo</a>
+    <a class="nav-item" href="/pages/audit.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6M9 16h6M9 8h6M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z" stroke-width="1.5"/></svg>Audit Log</a>
+    <span class="nav-section-label">System</span>
+    <a class="nav-item" href="/pages/legacy-viewer.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" stroke-width="1.5"/><path d="M8 21h8M12 17v4" stroke-width="1.5" stroke-linecap="round"/></svg>Legacy Viewer</a>
+  </nav>
+
+  <main class="main">
+    <div class="dev-hero">
+      <h2>BanCore Developer Portal</h2>
+      <p>Generate API keys to connect third-party applications to the BanCore Legacy Wrapper API</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
+
+      <!-- Left col -->
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-header"><h3>Generate new API key</h3></div>
+          <div class="card-body">
+            <div class="new-key-form">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+                <div>
+                  <label class="form-label" style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--gray-600);margin-bottom:5px">App name</label>
+                  <input type="text" class="filter-input" id="new-app-name" placeholder="e.g. MobileBankingApp" style="width:100%">
+                </div>
+                <div>
+                  <label class="form-label" style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--gray-600);margin-bottom:5px">Label</label>
+                  <input type="text" class="filter-input" id="new-app-label" placeholder="e.g. Juan's Mobile App" style="width:100%">
+                </div>
+              </div>
+              <button class="btn btn-primary" id="btn-generate">Generate API key</button>
+            </div>
+            <div class="new-key-result" id="new-key-result">
+              <div style="font-size:13px;font-weight:600;color:var(--green)">✓ API key generated</div>
+              <div class="new-key-value" id="new-key-value" title="Click to copy"></div>
+              <div class="copy-hint" id="copy-hint">Click key to copy to clipboard</div>
+              <div style="font-size:11px;color:var(--gray-400);margin-top:8px">⚠ Save this key — it will only be shown once in full</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Active API keys</h3>
+            <button class="btn btn-outline" style="font-size:12px;padding:5px 12px" id="btn-refresh-keys">Refresh</button>
+          </div>
+          <div class="card-body" id="keys-list">
+            <div class="loader"><div class="spinner"></div>Loading keys...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right col -->
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-header"><h3>Public API endpoints</h3><span class="topbar-badge">X-API-Key required</span></div>
+          <div class="card-body">
+            <p style="font-size:12px;color:var(--gray-400);margin-bottom:14px">These endpoints are consumed by third-party apps. Include your API key in the <code style="background:var(--off-white);padding:1px 5px;border-radius:3px;font-size:11px">X-API-Key</code> header.</p>
+            <div class="endpoint-row"><span class="method-pill pill-get">GET</span><span class="endpoint-path">/api/public/customers/:id</span><span class="endpoint-desc">Customer profile</span></div>
+            <div class="endpoint-row"><span class="method-pill pill-get">GET</span><span class="endpoint-path">/api/public/customers/:id/accounts</span><span class="endpoint-desc">Accounts & balances</span></div>
+            <div class="endpoint-row"><span class="method-pill pill-get">GET</span><span class="endpoint-path">/api/public/customers/:id/transactions</span><span class="endpoint-desc">Transaction history</span></div>
+            <div class="endpoint-row"><span class="method-pill pill-get">GET</span><span class="endpoint-path">/api/developer/validate</span><span class="endpoint-desc">Validate API key</span></div>
+            <div class="endpoint-row"><span class="method-pill pill-post">POST</span><span class="endpoint-path">/api/developer/keys</span><span class="endpoint-desc">Generate key</span></div>
+            <div class="endpoint-row"><span class="method-pill pill-del">DEL</span><span class="endpoint-path">/api/developer/keys/:key</span><span class="endpoint-desc">Revoke key</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>Rate limit demo</h3><span style="font-size:12px;color:var(--gray-400)">100 req / 15 min</span></div>
+          <div class="card-body">
+            <div class="rate-demo">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <span style="font-size:12px;color:var(--gray-600)">Requests sent this window</span>
+                <span class="rate-counter"><span id="rate-count">0</span> / 100</span>
+              </div>
+              <div class="rate-bar-wrap"><div class="rate-bar" id="rate-bar"></div></div>
+              <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+                <button class="btn btn-outline" id="btn-send-1" style="font-size:12px">Send 1 request</button>
+                <button class="btn btn-outline" id="btn-send-10" style="font-size:12px">Send 10 requests</button>
+                <button class="btn btn-primary" id="btn-stress" style="font-size:12px">Stress test (105)</button>
+                <button class="btn btn-outline" id="btn-reset-rate" style="font-size:12px">Reset counter</button>
+              </div>
+              <div id="rate-result" style="margin-top:10px;font-size:12px;font-family:'DM Mono',monospace"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+<script src="/js/api.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/developer.js"></script>
+</body>
+</html>

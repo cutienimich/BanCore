@@ -1,0 +1,8 @@
+node_modules
+logs
+.env
+*.test.js
+tests/
+.git
+.gitignore
+README.md

@@ -1,0 +1,39 @@
+version: '3.9'
+
+services:
+  wrapper:
+    build:
+      context: .
+      target: production
+    container_name: customer-data-wrapper
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      JWT_SECRET: change_this_secret_in_production
+      JWT_EXPIRES_IN: 1h
+      LOG_LEVEL: info
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Uncomment if you add a real DB layer later
+  # db:
+  #   image: postgres:16-alpine
+  #   environment:
+  #     POSTGRES_DB: core_banking
+  #     POSTGRES_USER: legacy_user
+  #     POSTGRES_PASSWORD: legacy_pass
+  #   volumes:
+  #     - pg_data:/var/lib/postgresql/data
+  #   ports:
+  #     - "5432:5432"
+
+# volumes:
+#   pg_data:

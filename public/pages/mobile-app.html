@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BancSys — Mobile App Demo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+:root {
+  --app-bg:#F0F4FF; --phone-bg:#1A1A2E; --screen-bg:#FFFFFF;
+  --accent:#6C63FF; --accent2:#FF6B9D; --text:#1A1A2E; --muted:#8B90A0;
+  --card-bg:#F8F9FF; --border:#E8EAFF; --green:#22C55E; --red:#EF4444;
+}
+body { background:var(--app-bg); font-family:'Plus Jakarta Sans',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:24px 16px 48px; }
+.page-top { width:100%; max-width:960px; display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.page-brand { font-size:15px; font-weight:600; color:var(--text); }
+.page-brand span { color:var(--accent); }
+.back-btn { padding:6px 14px; background:#fff; border:1px solid var(--border); border-radius:8px; font-size:13px; font-family:inherit; color:var(--text); cursor:pointer; text-decoration:none; }
+
+.api-bar { width:100%; max-width:960px; background:#fff; border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+.api-bar-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.api-bar-label { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; white-space:nowrap; }
+.api-key-input { flex:1; min-width:200px; padding:7px 12px; border:1.5px solid var(--border); border-radius:8px; font-family:'DM Mono',monospace; font-size:12px; color:var(--text); outline:none; transition:border-color .15s; }
+.api-key-input:focus { border-color:var(--accent); }
+.btn-connect { padding:8px 20px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; transition:opacity .15s; }
+.btn-connect:hover { opacity:.9; }
+.btn-connect:disabled { opacity:.6; cursor:default; }
+.conn-status { font-size:12px; font-weight:500; }
+.conn-status.ok  { color:var(--green); }
+.conn-status.err { color:var(--red); }
+
+/* Key info bar — shown after successful connect */
+.key-info-bar {
+  display:none; align-items:center; gap:10px; flex-wrap:wrap;
+  width:100%; max-width:960px;
+  background:#EEF2FF; border:1px solid #C7D2FE;
+  border-radius:10px; padding:10px 16px; margin-bottom:16px;
+  font-size:12px;
+}
+
+.demo-layout { width:100%; max-width:960px; display:flex; gap:24px; align-items:flex-start; }
+
+.phone-frame { width:300px; flex-shrink:0; background:var(--phone-bg); border-radius:44px; padding:14px; box-shadow:0 32px 64px rgba(108,99,255,.25),0 0 0 1px rgba(255,255,255,.08); }
+.phone-notch { width:90px; height:24px; background:var(--phone-bg); border-radius:0 0 14px 14px; margin:0 auto 4px; display:flex; align-items:center; justify-content:center; }
+.notch-cam { width:9px; height:9px; border-radius:50%; background:#2A2A3E; border:2px solid #3A3A5C; }
+.phone-screen { background:var(--screen-bg); border-radius:30px; overflow:hidden; min-height:560px; }
+.phone-home { height:4px; background:rgba(255,255,255,.3); border-radius:2px; width:90px; margin:10px auto 0; }
+
+.app-statusbar { background:var(--accent); padding:8px 16px 5px; display:flex; justify-content:space-between; font-size:10px; font-weight:600; color:rgba(255,255,255,.9); }
+.app-header { background:var(--accent); padding:0 16px 16px; color:#fff; }
+.app-greeting { font-size:11px; opacity:.75; margin-bottom:2px; }
+.app-name { font-size:17px; font-weight:700; }
+.app-balance-card { background:rgba(255,255,255,.15); border-radius:14px; padding:12px 14px; margin-top:10px; }
+.app-bal-label { font-size:10px; opacity:.7; text-transform:uppercase; letter-spacing:.06em; }
+.app-bal-amount { font-size:24px; font-weight:700; font-family:'DM Mono',monospace; margin:2px 0; }
+.app-bal-acct { font-size:10px; opacity:.6; font-family:'DM Mono',monospace; }
+.app-body { padding:12px; }
+.app-section-title { font-size:10px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+.acct-pills { display:flex; gap:6px; margin-bottom:14px; overflow-x:auto; padding-bottom:2px; }
+.acct-pill { background:var(--card-bg); border:2px solid var(--border); border-radius:10px; padding:6px 10px; white-space:nowrap; flex-shrink:0; }
+.acct-pill.active { border-color:var(--accent); background:#F0EEFF; }
+.acct-pill-type { font-size:9px; font-weight:600; color:var(--muted); text-transform:uppercase; }
+.acct-pill-bal { font-size:12px; font-weight:700; color:var(--text); font-family:'DM Mono',monospace; }
+.tx-item { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--border); }
+.tx-item:last-child { border-bottom:none; }
+.tx-icon { width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:12px; flex-shrink:0; }
+.tx-icon.dep { background:#F0FDF4; }
+.tx-icon.wdr { background:#FFF1F2; }
+.tx-icon.trf { background:#EEF2FF; }
+.tx-desc { flex:1; }
+.tx-desc-main { font-size:11px; font-weight:500; color:var(--text); }
+.tx-desc-date { font-size:9px; color:var(--muted); }
+.tx-amount { font-size:11px; font-weight:700; font-family:'DM Mono',monospace; white-space:nowrap; }
+.tx-amount.cr { color:var(--green); }
+.tx-amount.dr { color:var(--red); }
+.app-empty { text-align:center; padding:20px; color:var(--muted); font-size:11px; }
+.app-spinner { width:18px; height:18px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .7s linear infinite; margin:0 auto 8px; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+.api-log-panel { flex:1; background:#fff; border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+.api-log-header { padding:14px 18px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.api-log-title { font-size:14px; font-weight:600; color:var(--text); }
+.api-log-sub { font-size:12px; color:var(--muted); }
+.api-log-body { padding:12px; max-height:560px; overflow-y:auto; }
+.log-entry { background:var(--card-bg); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:8px; font-family:'DM Mono',monospace; font-size:11px; }
+.log-entry-header { display:flex; align-items:center; gap:8px; margin-bottom:5px; }
+.log-method { font-size:10px; font-weight:700; padding:1px 6px; border-radius:4px; }
+.log-get  { background:#F0FDF4; color:#166534; }
+.log-post { background:#EEF2FF; color:#3730A3; }
+.log-url  { color:var(--accent); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.log-status { font-weight:700; }
+.log-status.ok  { color:var(--green); }
+.log-status.err { color:var(--red); }
+.log-key-used { color:var(--muted); font-size:10px; margin-bottom:4px; }
+.log-response { background:#fff; border:1px solid var(--border); border-radius:6px; padding:5px 8px; max-height:70px; overflow:auto; white-space:pre; font-size:10px; color:var(--text); }
+.meta-badge { display:inline-flex; align-items:center; gap:4px; background:#EEF2FF; color:var(--accent); font-size:10px; font-weight:600; padding:2px 8px; border-radius:20px; font-family:'Plus Jakarta Sans',sans-serif; }
+</style>
+</head>
+<body>
+
+<div class="page-top">
+  <div class="page-brand">BancSys <span>Mobile</span> — Third-party App Demo</div>
+  <a class="back-btn" href="/pages/developer.html">← Developer Portal</a>
+</div>
+
+<div class="api-bar">
+  <div class="api-bar-row">
+    <span class="api-bar-label">API Key</span>
+    <input type="text" class="api-key-input" id="api-key-input" placeholder="Paste your X-API-Key from Developer Portal">
+    <button class="btn-connect" id="btn-connect">Connect</button>
+    <span class="conn-status" id="conn-status"></span>
+  </div>
+</div>
+
+<!-- Shows after connect — which customer the key is locked to -->
+<div class="key-info-bar" id="key-info-bar"></div>
+
+<div class="demo-layout">
+  <div class="phone-frame">
+    <div class="phone-notch"><div class="notch-cam"></div></div>
+    <div class="phone-screen" id="phone-screen">
+      <div style="padding:50px 20px;text-align:center;color:var(--muted)">
+        <div style="font-size:32px;margin-bottom:12px">📱</div>
+        <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:8px">BancSys Mobile</div>
+        <div style="font-size:12px;line-height:1.7">
+          Paste your API key and connect.<br>
+          The app will automatically load<br>
+          the customer your key is bound to.
+        </div>
+        <div style="margin-top:14px;font-size:11px;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:left">
+          <div style="font-weight:700;margin-bottom:4px;color:var(--text)">Security note:</div>
+          <div style="color:var(--muted)">Each API key is bound to one customer only. You cannot use Juan's key to view Maria's data.</div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-home"></div>
+  </div>
+
+  <div class="api-log-panel">
+    <div class="api-log-header">
+      <div>
+        <div class="api-log-title">Live API call log</div>
+        <div class="api-log-sub">Every request this app makes to BancSys wrapper</div>
+      </div>
+      <span class="meta-badge">X-API-Key auth</span>
+    </div>
+    <div class="api-log-body" id="api-log-body">
+      <div style="text-align:center;padding:40px;color:var(--muted);font-size:12px">
+        API calls will appear here when connected
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/mobile-app.js"></script>
+</body>
+</html>

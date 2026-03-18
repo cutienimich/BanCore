@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BankCore — Profile</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="app-shell">
+  <header class="topbar">
+    <a class="topbar-logo" href="/pages/dashboard.html">
+      <div class="logo-mark"><span>BC</span></div>
+      <div><div class="logo-name">BankCore</div><span class="logo-sub">Legacy Wrapper</span></div>
+    </a>
+    <span class="topbar-badge">● Live</span>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-user">
+      <div class="user-avatar" id="user-initials">--</div>
+      <button class="btn-logout" onclick="doLogout()">Sign out</button>
+    </div>
+  </header>
+
+  <nav class="sidebar">
+    <span class="nav-section-label">Banking</span>
+    <a class="nav-item" href="/pages/dashboard.html">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="1.5"/></svg>
+      Overview
+    </a>
+    <a class="nav-item active" href="/pages/profile.html">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" stroke-width="1.5"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Profile
+    </a>
+    <a class="nav-item" href="/pages/accounts.html">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" stroke-width="1.5"/><path d="M2 10h20" stroke-width="1.5"/></svg>
+      Accounts
+    </a>
+    <a class="nav-item" href="/pages/transactions.html">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Transactions
+    </a>
+    <span class="nav-section-label" style="margin-top:auto">System</span>
+    <a class="nav-item" href="/api/health" target="_blank">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      API Health
+    </a>
+  </nav>
+
+  <main class="main" id="main-content">
+    <div class="loader"><div class="spinner"></div>Loading profile...</div>
+  </main>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/nav.js"></script>
+<script>
+auth.requireLogin();
+const user = auth.getUser();
+
+async function init() {
+  try {
+    const res = await api.customers.get(user.customerId);
+    const p = res.data;
+
+    document.getElementById('user-initials').textContent = fmt.initials(p.fullName);
+    document.title = `BankCore — ${p.fullName}`;
+
+    const riskColor = { low: 'pill-green', medium: 'pill-gold', high: 'pill-neutral' };
+
+    document.getElementById('main-content').innerHTML = `
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Customer profile</h1>
+          <p class="page-subtitle">Personal details from the legacy banking system</p>
+        </div>
+      </div>
+
+      <div class="profile-header">
+        <div class="profile-avatar-lg">${fmt.initials(p.fullName)}</div>
+        <div>
+          <div class="profile-name">${p.fullName}</div>
+          <div class="profile-id">ID: ${p.customerId}</div>
+          <div class="profile-badges">
+            <span class="pill pill-${p.status === 'active' ? 'green' : 'neutral'}">${p.status}</span>
+            <span class="pill pill-gold">KYC Level ${p.kycLevel}</span>
+            <span class="pill ${riskColor[p.riskRating] || 'pill-neutral'}">Risk: ${p.riskRating}</span>
+            <span class="pill pill-neutral">Member since ${fmt.date(p.memberSince)}</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px">
+        <h3 style="margin-bottom:12px">Personal information</h3>
+        <div class="detail-grid">
+          <div class="detail-item"><div class="detail-label">Full name</div><div class="detail-value">${p.fullName}</div></div>
+          <div class="detail-item"><div class="detail-label">Date of birth</div><div class="detail-value">${fmt.date(p.dateOfBirth)}</div></div>
+          <div class="detail-item"><div class="detail-label">Gender</div><div class="detail-value" style="text-transform:capitalize">${p.gender}</div></div>
+          <div class="detail-item"><div class="detail-label">Customer ID</div><div class="detail-value mono">${p.customerId}</div></div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px">
+        <h3 style="margin-bottom:12px">Contact details</h3>
+        <div class="detail-grid">
+          <div class="detail-item"><div class="detail-label">Email address</div><div class="detail-value">${p.contact?.email || '—'}</div></div>
+          <div class="detail-item"><div class="detail-label">Mobile number</div><div class="detail-value mono">${p.contact?.phone || '—'}</div></div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px">
+        <h3 style="margin-bottom:12px">Address</h3>
+        <div class="detail-grid">
+          <div class="detail-item"><div class="detail-label">Street</div><div class="detail-value">${p.address?.line1 || '—'}</div></div>
+          <div class="detail-item"><div class="detail-label">City</div><div class="detail-value">${p.address?.city || '—'}</div></div>
+          <div class="detail-item"><div class="detail-label">Region</div><div class="detail-value">${p.address?.region || '—'}</div></div>
+          <div class="detail-item"><div class="detail-label">ZIP code</div><div class="detail-value mono">${p.address?.zip || '—'}</div></div>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="margin-bottom:12px">Account standing</h3>
+        <div class="detail-grid">
+          <div class="detail-item"><div class="detail-label">Account status</div><div class="detail-value"><span class="status-dot"></span>${p.status}</div></div>
+          <div class="detail-item"><div class="detail-label">KYC level</div><div class="detail-value">Level ${p.kycLevel} — ${p.kycLevel >= 3 ? 'Fully verified' : p.kycLevel === 2 ? 'Partially verified' : 'Basic'}</div></div>
+          <div class="detail-item"><div class="detail-label">Risk rating</div><div class="detail-value" style="text-transform:capitalize">${p.riskRating}</div></div>
+          <div class="detail-item"><div class="detail-label">Last updated</div><div class="detail-value">${fmt.date(p.lastUpdated)}</div></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-header"><h3>Raw legacy record (before translation)</h3><span style="font-size:11px;color:var(--gray-400)">What the .dat file contains</span></div>
+        <div class="card-body">
+          <pre style="font-family:'DM Mono',monospace;font-size:11px;color:var(--gray-600);line-height:1.8;overflow-x:auto;white-space:pre-wrap" id="raw-record">Loading...</pre>
+        </div>
+      </div>
+    `;
+
+    // Show raw fields for educational purposes
+    document.getElementById('raw-record').textContent =
+      `CUST_ID:          ${p.customerId}\n` +
+      `CUST_NM_LAST:     ${p.lastName.toUpperCase()}\n` +
+      `CUST_NM_FIRST:    ${p.firstName.toUpperCase()}\n` +
+      `CUST_DOB:         ${(p.dateOfBirth||'').replace(/-/g,'')}\n` +
+      `CUST_GENDER:      ${p.gender === 'male' ? 'M' : 'F'}\n` +
+      `CUST_STAT:        ${p.status === 'active' ? 'A' : 'I'}\n` +
+      `KYC_LVL:          ${p.kycLevel}\n` +
+      `RISK_RATING:      ${p.riskRating === 'low' ? 'L' : p.riskRating === 'medium' ? 'M' : 'H'}\n` +
+      `CUST_EMAIL:       ${(p.contact?.email||'').toUpperCase()}\n` +
+      `OPEN_DT:          ${(p.memberSince||'').replace(/-/g,'')}`;
+
+  } catch (err) {
+    document.getElementById('main-content').innerHTML =
+      `<div class="empty-state"><div class="empty-icon">⚠</div><p>${err.message}</p></div>`;
+  }
+}
+
+function doLogout() { auth.clearSession(); window.location.href = '/'; }
+init();
+</script>
+</body>
+</html>

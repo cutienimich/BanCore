@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BankCore — Audit Log</title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+.level-info { background:#EEF3FA; color:#1E5FA5; }
+.level-warn { background:var(--red-bg); color:var(--red); }
+.method-get    { background:#EAF3DE; color:#3B6D11; }
+.method-post   { background:#EEF3FA; color:#1E5FA5; }
+.method-patch  { background:#FAEEDA; color:#633806; }
+.method-delete { background:var(--red-bg); color:var(--red); }
+.log-badge { font-size:10px; font-weight:600; padding:2px 7px; border-radius:4px; font-family:'DM Mono',monospace; }
+.live-dot { width:8px; height:8px; border-radius:50%; background:var(--green); display:inline-block; margin-right:6px; animation:pulse 2s ease infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(.85)} }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <a class="topbar-logo" href="/pages/dashboard.html"><div class="logo-mark"><span>BC</span></div><div><div class="logo-name">BankCore</div><span class="logo-sub">Legacy Wrapper</span></div></a>
+    <span class="topbar-badge">● Audit</span>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-user"><div class="user-avatar" id="user-initials">--</div><button class="btn-logout" id="btn-logout">Sign out</button></div>
+  </header>
+  <nav class="sidebar">
+    <span class="nav-section-label">Banking</span>
+    <a class="nav-item" href="/pages/dashboard.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="1.5"/></svg>Overview</a>
+    <a class="nav-item" href="/pages/profile.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" stroke-width="1.5"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke-width="1.5" stroke-linecap="round"/></svg>Profile</a>
+    <a class="nav-item" href="/pages/accounts.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" stroke-width="1.5"/><path d="M2 10h20" stroke-width="1.5"/></svg>Accounts</a>
+    <a class="nav-item" href="/pages/transactions.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6" stroke-width="1.5" stroke-linecap="round"/></svg>Transactions</a>
+    <a class="nav-item" href="/pages/transfer.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Send Money</a>
+    <span class="nav-section-label">System</span>
+    <a class="nav-item" href="/pages/legacy-viewer.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" stroke-width="1.5"/><path d="M8 21h8M12 17v4" stroke-width="1.5" stroke-linecap="round"/></svg>Legacy Viewer</a>
+    <a class="nav-item active" href="/pages/audit.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6M9 16h6M9 8h6M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z" stroke-width="1.5"/></svg>Audit Log</a>
+  </nav>
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Audit log</h1>
+        <p class="page-subtitle"><span class="live-dot"></span>All API requests recorded by the wrapper</p>
+      </div>
+      <button class="btn btn-outline" id="btn-refresh">Refresh</button>
+    </div>
+    <div class="stat-grid" style="margin-bottom:20px">
+      <div class="stat-card"><div class="stat-label">Total requests</div><div class="stat-value" id="stat-total">—</div></div>
+      <div class="stat-card"><div class="stat-label">Errors (4xx/5xx)</div><div class="stat-value" id="stat-errors" style="color:var(--red)">—</div></div>
+      <div class="stat-card"><div class="stat-label">Unique users</div><div class="stat-value" id="stat-users">—</div></div>
+      <div class="stat-card"><div class="stat-label">Last request</div><div class="stat-value" id="stat-last" style="font-size:1rem">—</div></div>
+    </div>
+    <div class="card">
+      <div class="filter-bar">
+        <select class="filter-input" id="filter-level">
+          <option value="">All levels</option>
+          <option value="info">Info only</option>
+          <option value="warn">Warnings only</option>
+        </select>
+        <select class="filter-input" id="filter-method">
+          <option value="">All methods</option>
+          <option value="GET">GET</option>
+          <option value="POST">POST</option>
+          <option value="PATCH">PATCH</option>
+        </select>
+        <input type="text" class="filter-input" id="filter-search" placeholder="Search path or user...">
+      </div>
+      <div class="table-wrap">
+        <table id="audit-table">
+          <thead><tr>
+            <th>Timestamp</th><th>Level</th><th>Method</th><th>Path</th>
+            <th>Status</th><th>Duration</th><th>User</th><th>Request ID</th>
+          </tr></thead>
+          <tbody id="audit-tbody">
+            <tr><td colspan="8"><div class="loader"><div class="spinner"></div>Loading audit log...</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="/js/api.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/audit.js"></script>
+</body>
+</html>

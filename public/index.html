@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BankCore — Sign In</title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+body { background: var(--navy); display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+.login-wrap { width: 100%; max-width: 420px; padding: 20px; }
+.login-logo { text-align: center; margin-bottom: 36px; }
+.login-logo-mark { width: 52px; height: 52px; background: var(--gold); border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+.login-logo-mark span { font-size: 22px; font-weight: 700; color: var(--navy); font-family: 'DM Mono', monospace; }
+.login-brand { font-size: 1.5rem; font-weight: 600; color: var(--white); }
+.login-tagline { font-size: 13px; color: rgba(255,255,255,0.4); margin-top: 4px; }
+.login-card { background: var(--white); border-radius: var(--radius-lg); padding: 32px 30px; box-shadow: var(--shadow-lg); }
+.login-card h2 { font-size: 1.15rem; margin-bottom: 4px; }
+.login-card p  { font-size: 13px; color: var(--gray-400); margin-bottom: 24px; }
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--gray-600); margin-bottom: 6px; }
+.form-input { width: 100%; padding: 10px 14px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm); font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--gray-800); outline: none; transition: border-color 0.15s; background: var(--off-white); }
+.form-input:focus { border-color: var(--navy); background: var(--white); }
+.form-input.error { border-color: var(--red); }
+.btn-login { width: 100%; padding: 11px; background: var(--navy); color: var(--white); border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: var(--transition); margin-top: 6px; }
+.btn-login:hover { background: var(--navy-light); }
+.btn-login:disabled { opacity: 0.6; cursor: default; }
+.error-msg { background: var(--red-bg); color: var(--red); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; margin-bottom: 16px; display: none; }
+.demo-accounts { background: var(--navy); border-radius: var(--radius-lg); padding: 18px 20px; margin-top: 16px; }
+.demo-title { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-light); margin-bottom: 10px; }
+.demo-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,0.06); cursor: pointer; border-radius: 6px; transition: background 0.15s; }
+.demo-item:last-child { border-bottom: none; }
+.demo-item:hover { background: rgba(255,255,255,0.07); }
+.demo-user { font-size: 13px; color: rgba(255,255,255,0.75); font-family: 'DM Mono', monospace; }
+.demo-hint { font-size: 11px; color: rgba(255,255,255,0.3); }
+.system-badge { text-align: center; margin-top: 20px; font-size: 11px; color: rgba(255,255,255,0.25); font-family: 'DM Mono', monospace; }
+</style>
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-logo">
+    <div class="login-logo-mark"><span>BC</span></div>
+    <div class="login-brand">BankCore</div>
+    <div class="login-tagline">Legacy Data Wrapper System</div>
+  </div>
+  <div class="login-card">
+    <h2>Welcome back</h2>
+    <p>Sign in to access your banking portal</p>
+    <div class="error-msg" id="error-msg"></div>
+    <div class="form-group">
+      <label class="form-label" for="username">Username</label>
+      <input type="text" class="form-input" id="username" placeholder="e.g. juan.delacruz" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="password">Password</label>
+      <input type="password" class="form-input" id="password" placeholder="Enter your password" autocomplete="current-password">
+    </div>
+    <button class="btn-login" id="btn-login">Sign in</button>
+  </div>
+  <div class="demo-accounts">
+    <div class="demo-title">Demo accounts — click to fill</div>
+    <div class="demo-item" data-user="juan.delacruz"><span class="demo-user">juan.delacruz</span><span class="demo-hint">Savings + Checking</span></div>
+    <div class="demo-item" data-user="maria.santos"><span class="demo-user">maria.santos</span><span class="demo-hint">Savings</span></div>
+    <div class="demo-item" data-user="ana.garcia"><span class="demo-user">ana.garcia</span><span class="demo-hint">Savings + Time Deposit</span></div>
+    <div class="demo-item" data-user="carlo.mendoza"><span class="demo-user">carlo.mendoza</span><span class="demo-hint">Savings</span></div>
+  </div>
+  <div class="system-badge">Customer Data Wrapper v1.0 · Capstone Project</div>
+</div>
+<script src="/js/api.js"></script>
+<script src="/js/login.js"></script>
+</body>
+</html>

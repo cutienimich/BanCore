@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BankCore — Transactions</title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+.action-tabs { display:flex; gap:0; border-bottom:2px solid var(--gray-100); }
+.action-tab { padding:12px 24px; font-size:13px; font-weight:500; color:var(--gray-400); cursor:pointer; border:none; background:none; font-family:'DM Sans',sans-serif; border-bottom:2px solid transparent; margin-bottom:-2px; transition:color .15s; }
+.action-tab.active { color:var(--navy); border-bottom-color:var(--gold); }
+.action-pane { display:none; padding:28px; }
+.action-pane.active { display:block; }
+.form-row { margin-bottom:18px; }
+.form-lbl { display:block; font-size:12px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--gray-600); margin-bottom:6px; }
+.form-inp { width:100%; padding:10px 14px; border:1.5px solid var(--gray-200); border-radius:var(--radius-sm); font-size:14px; font-family:'DM Sans',sans-serif; color:var(--gray-800); outline:none; transition:border-color .15s; background:var(--off-white); }
+.form-inp:focus { border-color:var(--navy); background:var(--white); }
+.form-hint { font-size:11px; color:var(--gray-400); margin-top:4px; }
+.btn-submit { padding:11px 28px; background:var(--navy); color:var(--white); border:none; border-radius:var(--radius-sm); font-size:14px; font-weight:600; font-family:'DM Sans',sans-serif; cursor:pointer; transition:var(--transition); }
+.btn-submit:hover { background:var(--navy-light); }
+.btn-submit:disabled { opacity:.6; cursor:default; }
+.result-box { border-radius:var(--radius-md); padding:18px 20px; margin-top:20px; display:none; }
+.result-box.success { background:var(--green-bg); border:1px solid #9FE1CB; }
+.result-box.error   { background:var(--red-bg);   border:1px solid #F0997B; }
+.result-title { font-size:14px; font-weight:600; margin-bottom:10px; }
+.result-title.success { color:var(--green); }
+.result-title.error   { color:var(--red); }
+.result-row { display:flex; justify-content:space-between; font-size:13px; padding:4px 0; border-bottom:1px solid rgba(0,0,0,.05); }
+.result-row:last-child { border-bottom:none; }
+.result-key { color:var(--gray-600); }
+.result-val { font-weight:500; color:var(--gray-800); font-family:'DM Mono',monospace; font-size:12px; }
+.amount-display { font-size:2rem; font-weight:600; font-family:'DM Mono',monospace; color:var(--navy); margin:8px 0; }
+.balance-preview { background:var(--off-white); border-radius:var(--radius-sm); padding:12px 14px; margin-top:8px; font-size:13px; color:var(--gray-600); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <a class="topbar-logo" href="/pages/dashboard.html"><div class="logo-mark"><span>BC</span></div><div><div class="logo-name">BankCore</div><span class="logo-sub">Legacy Wrapper</span></div></a>
+    <span class="topbar-badge">● Live</span>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-user"><div class="user-avatar" id="user-initials">--</div><button class="btn-logout" id="btn-logout">Sign out</button></div>
+  </header>
+  <nav class="sidebar">
+    <span class="nav-section-label">Banking</span>
+    <a class="nav-item" href="/pages/dashboard.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="1.5"/></svg>Overview</a>
+    <a class="nav-item" href="/pages/profile.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" stroke-width="1.5"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke-width="1.5" stroke-linecap="round"/></svg>Profile</a>
+    <a class="nav-item" href="/pages/accounts.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" stroke-width="1.5"/><path d="M2 10h20" stroke-width="1.5"/></svg>Accounts</a>
+    <a class="nav-item" href="/pages/transactions.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6" stroke-width="1.5" stroke-linecap="round"/></svg>Transactions</a>
+    <a class="nav-item active" href="/pages/transfer.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Send Money</a>
+    <span class="nav-section-label">System</span>
+    <a class="nav-item" href="/pages/legacy-viewer.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" stroke-width="1.5"/><path d="M8 21h8M12 17v4" stroke-width="1.5" stroke-linecap="round"/></svg>Legacy Viewer</a>
+    <a class="nav-item" href="/pages/audit.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6M9 16h6M9 8h6M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z" stroke-width="1.5"/></svg>Audit Log</a>
+  </nav>
+  <main class="main">
+    <div class="page-header">
+      <div><h1 class="page-title">Send money</h1><p class="page-subtitle">Deposit, withdraw, or transfer funds</p></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
+      <div class="card">
+        <div class="action-tabs">
+          <button class="action-tab active" data-tab="deposit">Deposit</button>
+          <button class="action-tab" data-tab="withdraw">Withdraw</button>
+          <button class="action-tab" data-tab="transfer">Transfer</button>
+        </div>
+
+        <!-- Deposit -->
+        <div class="action-pane active" id="pane-deposit">
+          <div class="form-row">
+            <label class="form-lbl">To account</label>
+            <select class="form-inp" id="dep-account"></select>
+          </div>
+          <div class="form-row">
+            <label class="form-lbl">Amount (PHP)</label>
+            <input type="number" class="form-inp" id="dep-amount" placeholder="0.00" min="1" step="0.01">
+          </div>
+          <div class="form-row">
+            <label class="form-lbl">Description (optional)</label>
+            <input type="text" class="form-inp" id="dep-desc" placeholder="e.g. Payroll deposit">
+          </div>
+          <button class="btn-submit" id="btn-deposit">Deposit funds</button>
+          <div class="result-box" id="dep-result"></div>
+        </div>
+
+        <!-- Withdraw -->
+        <div class="action-pane" id="pane-withdraw">
+          <div class="form-row">
+            <label class="form-lbl">From account</label>
+            <select class="form-inp" id="wdr-account"></select>
+          </div>
+          <div id="wdr-balance-info" class="balance-preview" style="display:none"></div>
+          <div class="form-row" style="margin-top:12px">
+            <label class="form-lbl">Amount (PHP)</label>
+            <input type="number" class="form-inp" id="wdr-amount" placeholder="0.00" min="1" step="0.01">
+          </div>
+          <div class="form-row">
+            <label class="form-lbl">Description (optional)</label>
+            <input type="text" class="form-inp" id="wdr-desc" placeholder="e.g. ATM withdrawal">
+          </div>
+          <button class="btn-submit" id="btn-withdraw">Withdraw funds</button>
+          <div class="result-box" id="wdr-result"></div>
+        </div>
+
+        <!-- Transfer -->
+        <div class="action-pane" id="pane-transfer">
+          <div class="form-row">
+            <label class="form-lbl">From account</label>
+            <select class="form-inp" id="txr-from"></select>
+          </div>
+          <div id="txr-balance-info" class="balance-preview" style="display:none"></div>
+          <div class="form-row" style="margin-top:12px">
+            <label class="form-lbl">To account number</label>
+            <input type="text" class="form-inp" id="txr-to" placeholder="e.g. 0010001235">
+            <div class="form-hint">Enter the destination account number</div>
+          </div>
+          <div class="form-row">
+            <label class="form-lbl">Amount (PHP)</label>
+            <input type="number" class="form-inp" id="txr-amount" placeholder="0.00" min="1" step="0.01">
+          </div>
+          <div class="form-row">
+            <label class="form-lbl">Description (optional)</label>
+            <input type="text" class="form-inp" id="txr-desc" placeholder="e.g. Rent payment">
+          </div>
+          <button class="btn-submit" id="btn-transfer">Send transfer</button>
+          <div class="result-box" id="txr-result"></div>
+        </div>
+      </div>
+
+      <!-- Right: summary -->
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-header"><h3>My accounts</h3></div>
+          <div class="card-body" id="acct-summary"><div class="loader"><div class="spinner"></div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Recent activity</h3></div>
+          <div id="recent-activity"><div class="loader"><div class="spinner"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="/js/api.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/transfer.js"></script>
+</body>
+</html>

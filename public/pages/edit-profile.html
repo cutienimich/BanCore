@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BankCore — Edit Profile</title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+.form-row { margin-bottom:16px; }
+.form-lbl { display:block; font-size:12px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--gray-600); margin-bottom:6px; }
+.form-inp { width:100%; padding:10px 14px; border:1.5px solid var(--gray-200); border-radius:var(--radius-sm); font-size:14px; font-family:'DM Sans',sans-serif; color:var(--gray-800); outline:none; transition:border-color .15s; background:var(--off-white); }
+.form-inp:focus { border-color:var(--navy); background:var(--white); }
+.form-section { margin-bottom:28px; }
+.form-section-title { font-size:13px; font-weight:600; color:var(--navy); margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid var(--gray-100); }
+.btn-save { padding:10px 28px; background:var(--navy); color:var(--white); border:none; border-radius:var(--radius-sm); font-size:14px; font-weight:600; font-family:'DM Sans',sans-serif; cursor:pointer; transition:var(--transition); }
+.btn-save:hover { background:var(--navy-light); }
+.btn-save:disabled { opacity:.6; cursor:default; }
+.success-banner { background:var(--green-bg); border:1px solid #9FE1CB; border-radius:var(--radius-md); padding:12px 16px; margin-bottom:20px; color:var(--green); font-size:13px; font-weight:500; display:none; }
+.error-banner { background:var(--red-bg); border:1px solid #F0997B; border-radius:var(--radius-md); padding:12px 16px; margin-bottom:20px; color:var(--red); font-size:13px; display:none; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <a class="topbar-logo" href="/pages/dashboard.html"><div class="logo-mark"><span>BC</span></div><div><div class="logo-name">BankCore</div><span class="logo-sub">Legacy Wrapper</span></div></a>
+    <span class="topbar-badge">● Live</span>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-user"><div class="user-avatar" id="user-initials">--</div><button class="btn-logout" id="btn-logout">Sign out</button></div>
+  </header>
+  <nav class="sidebar">
+    <span class="nav-section-label">Banking</span>
+    <a class="nav-item" href="/pages/dashboard.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="1.5"/></svg>Overview</a>
+    <a class="nav-item active" href="/pages/edit-profile.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" stroke-width="1.5"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke-width="1.5" stroke-linecap="round"/></svg>Profile</a>
+    <a class="nav-item" href="/pages/accounts.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" stroke-width="1.5"/><path d="M2 10h20" stroke-width="1.5"/></svg>Accounts</a>
+    <a class="nav-item" href="/pages/transactions.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6" stroke-width="1.5" stroke-linecap="round"/></svg>Transactions</a>
+    <a class="nav-item" href="/pages/transfer.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Send Money</a>
+    <span class="nav-section-label">System</span>
+    <a class="nav-item" href="/pages/legacy-viewer.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" stroke-width="1.5"/><path d="M8 21h8M12 17v4" stroke-width="1.5" stroke-linecap="round"/></svg>Legacy Viewer</a>
+    <a class="nav-item" href="/pages/audit.html"><svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12h6M9 16h6M9 8h6M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z" stroke-width="1.5"/></svg>Audit Log</a>
+  </nav>
+  <main class="main">
+    <div class="page-header">
+      <div><h1 class="page-title">Edit profile</h1><p class="page-subtitle">Update your contact details and address</p></div>
+      <a href="/pages/profile.html" class="btn btn-outline">View profile</a>
+    </div>
+    <div id="success-banner" class="success-banner"></div>
+    <div id="error-banner"   class="error-banner"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
+      <div class="card">
+        <div class="card-header"><h3>Contact information</h3></div>
+        <div class="card-body">
+          <div class="form-row">
+            <label class="form-lbl">Mobile number</label>
+            <input type="text" class="form-inp" id="field-phone" placeholder="e.g. 09171234567" maxlength="11">
+          </div>
+          <div class="form-row">
+            <label class="form-lbl">Email address</label>
+            <input type="email" class="form-inp" id="field-email" placeholder="e.g. juan@email.com">
+          </div>
+          <button class="btn-save" id="btn-save-contact">Save contact info</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Address</h3></div>
+        <div class="card-body">
+          <div class="form-row">
+            <label class="form-lbl">Street address</label>
+            <input type="text" class="form-inp" id="field-addr1" placeholder="e.g. 123 Rizal Street">
+          </div>
+          <div class="form-row">
+            <label class="form-lbl">City</label>
+            <input type="text" class="form-inp" id="field-city" placeholder="e.g. Quezon City">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="form-row">
+              <label class="form-lbl">Region</label>
+              <input type="text" class="form-inp" id="field-region" placeholder="e.g. NCR" maxlength="5">
+            </div>
+            <div class="form-row">
+              <label class="form-lbl">ZIP code</label>
+              <input type="text" class="form-inp" id="field-zip" placeholder="e.g. 1100" maxlength="4">
+            </div>
+          </div>
+          <button class="btn-save" id="btn-save-address">Save address</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Change password</h3></div>
+        <div class="card-body">
+          <div class="form-row">
+            <label class="form-lbl">Current password</label>
+            <input type="password" class="form-inp" id="field-cur-pw" placeholder="Enter current password">
+          </div>
+          <div class="form-row">
+            <label class="form-lbl">New password</label>
+            <input type="password" class="form-inp" id="field-new-pw" placeholder="Min. 8 characters">
+          </div>
+          <div class="form-row">
+            <label class="form-lbl">Confirm new password</label>
+            <input type="password" class="form-inp" id="field-confirm-pw" placeholder="Repeat new password">
+          </div>
+          <button class="btn-save" id="btn-save-pw">Change password</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="/js/api.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/edit-profile.js"></script>
+</body>
+</html>

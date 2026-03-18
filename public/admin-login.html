@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UnionBank — BancSys Portal</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --ubp-red:#E8192C;--ubp-dark:#1A0A0D;--ubp-mid:#2D1219;
+  --ubp-gold:#F5A623;--white:#FFFFFF;--gray:#F5F5F5;
+  --text:#1A0A0D;--muted:#8B8B8B;
+}
+body{background:var(--ubp-dark);display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:'DM Sans',sans-serif;}
+.wrap{width:100%;max-width:420px;padding:20px;}
+
+/* Header */
+.bank-header{text-align:center;margin-bottom:32px;}
+.bank-logo-ring{
+  width:72px;height:72px;border-radius:50%;
+  background:linear-gradient(135deg,var(--ubp-red),#FF4D5E);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 14px;
+  box-shadow:0 8px 32px rgba(232,25,44,0.4);
+}
+.bank-logo-ring span{font-size:26px;font-weight:700;color:#fff;font-family:'DM Mono',monospace;letter-spacing:-.02em;}
+.bank-name{font-size:1.5rem;font-weight:600;color:var(--white);letter-spacing:.01em;}
+.bank-sub{font-size:12px;color:rgba(255,255,255,0.4);margin-top:4px;letter-spacing:.06em;text-transform:uppercase;}
+.powered{font-size:11px;color:rgba(255,255,255,.2);margin-top:8px;font-family:'DM Mono',monospace;}
+.powered span{color:rgba(255,255,255,.4);}
+
+/* Card */
+.login-card{
+  background:var(--white);border-radius:16px;
+  padding:28px 28px;box-shadow:0 24px 48px rgba(0,0,0,.4);
+}
+.portal-badge{
+  background:#FDE8EA;color:var(--ubp-red);
+  font-size:11px;font-weight:600;padding:4px 12px;
+  border-radius:4px;display:inline-block;margin-bottom:16px;
+  letter-spacing:.05em;
+}
+.login-card h2{font-size:1.1rem;font-weight:600;color:var(--text);margin-bottom:4px;}
+.login-card p{font-size:13px;color:var(--muted);margin-bottom:22px;}
+.form-group{margin-bottom:14px;}
+.form-label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#666;margin-bottom:5px;}
+.form-input{width:100%;padding:10px 14px;border:1.5px solid #E0E0E0;border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;transition:border-color .15s;background:#FAFAFA;}
+.form-input:focus{border-color:var(--ubp-red);background:#fff;}
+.btn-login{width:100%;padding:12px;background:var(--ubp-red);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:opacity .15s;margin-top:4px;}
+.btn-login:hover{opacity:.9;}
+.btn-login:disabled{opacity:.6;cursor:default;}
+.error-msg{background:#FDE8EA;color:var(--ubp-red);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:14px;display:none;}
+
+/* Demo accounts */
+.demo-box{background:var(--ubp-mid);border-radius:12px;padding:16px 18px;margin-top:14px;border:1px solid rgba(255,255,255,.06);}
+.demo-title{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:10px;}
+.demo-item{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;cursor:pointer;transition:background .15s;}
+.demo-item:hover{background:rgba(255,255,255,.07);}
+.demo-user{font-size:13px;color:rgba(255,255,255,.75);font-family:'DM Mono',monospace;}
+.demo-role{font-size:10px;color:rgba(255,255,255,.3);background:rgba(255,255,255,.08);padding:2px 8px;border-radius:4px;}
+
+.back-link{text-align:center;margin-top:14px;}
+.back-link a{font-size:12px;color:rgba(255,255,255,.3);text-decoration:none;}
+.back-link a:hover{color:rgba(255,255,255,.6);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bank-header">
+    <div class="bank-logo-ring"><span>UB</span></div>
+    <div class="bank-name">UnionBank</div>
+    <div class="bank-sub">BancSys Integration Portal</div>
+    <div class="powered">Powered by <span>BancSys Legacy Wrapper</span></div>
+  </div>
+
+  <div class="login-card">
+    <div class="portal-badge">BANK ADMIN ACCESS</div>
+    <h2>Portal sign in</h2>
+    <p>Access UnionBank's legacy system dashboard</p>
+    <div class="error-msg" id="error-msg"></div>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input type="text" class="form-input" id="username" placeholder="e.g. ubp.admin">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" class="form-input" id="password" placeholder="Bank portal password">
+    </div>
+    <button class="btn-login" id="btn-login">Sign in to portal</button>
+  </div>
+
+  <div class="demo-box">
+    <div class="demo-title">Demo credentials — click to fill</div>
+    <div class="demo-item" data-user="ubp.admin" data-pass="UBP@Admin2024">
+      <span class="demo-user">ubp.admin</span>
+      <span class="demo-role">System Admin</span>
+    </div>
+    <div class="demo-item" data-user="ubp.staff" data-pass="UBP@Staff2024">
+      <span class="demo-user">ubp.staff</span>
+      <span class="demo-role">IT Staff</span>
+    </div>
+  </div>
+  <div class="back-link"><a href="/">← Customer portal</a></div>
+</div>
+<script src="/js/admin-login.js"></script>
+</body>
+</html>
